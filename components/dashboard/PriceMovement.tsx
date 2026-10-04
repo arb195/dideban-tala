@@ -1,5 +1,6 @@
 import { TrendingDown, TrendingUp, Minus } from "lucide-react";
-import { formatSignedPercent, formatSignedToman } from "@/lib/formatters";
+import { Amount } from "@/components/ui/Amount";
+import { formatSignedPercent } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 export function PriceMovement({
@@ -29,7 +30,7 @@ export function PriceMovement({
       <Icon className="size-3.5" aria-hidden="true" />
       <span>{label}</span>
       <span className="numeric">{formatSignedPercent(percent)}</span>
-      {showAmount ? <span className="numeric text-[10px] opacity-80">{formatSignedToman(change)}</span> : null}
+      {showAmount ? <Amount value={change} signed className="text-[11px] opacity-80" unitClassName="text-current" /> : null}
     </div>
   );
 }

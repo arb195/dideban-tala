@@ -1,5 +1,5 @@
-const STATIC_CACHE = "didban-static-v1";
-const DATA_CACHE = "didban-data-v1";
+const STATIC_CACHE = "didban-static-v2";
+const DATA_CACHE = "didban-data-v2";
 const APP_SHELL = ["/", "/offline", "/manifest.webmanifest", "/branding/logo.png", "/branding/mark.png", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {

@@ -1,6 +1,7 @@
 import { DollarSign } from "lucide-react";
 import { PriceMovement } from "@/components/dashboard/PriceMovement";
-import { formatMarketTime, formatToman } from "@/lib/formatters";
+import { Amount } from "@/components/ui/Amount";
+import { formatMarketTime } from "@/lib/formatters";
 import type { MarketAsset } from "@/lib/market/types";
 
 export function CurrencyCard({ asset }: { asset: MarketAsset | null }) {
@@ -13,7 +14,7 @@ export function CurrencyCard({ asset }: { asset: MarketAsset | null }) {
         </div>
         <span className="text-[10px] text-[var(--muted)]">بازار آزاد</span>
       </div>
-      <p className="numeric mt-5 text-2xl font-black">{formatToman(asset?.price)}</p>
+      <Amount value={asset?.price} className="mt-5 text-2xl font-black" />
       <div className="mt-3">
         <PriceMovement change={asset?.change ?? null} percent={asset?.changePercent ?? null} />
       </div>

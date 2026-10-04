@@ -66,3 +66,8 @@ export function formatMarketTime(
   if (timestampJalali) return timestampJalali;
   return formatDate(timestamp);
 }
+
+export function formatSignedNumber(value: number | null | undefined) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  return signedNumberFormatter.format(value);
+}

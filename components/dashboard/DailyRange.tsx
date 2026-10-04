@@ -1,5 +1,5 @@
 import { clamp } from "@/lib/utils";
-import { formatToman } from "@/lib/formatters";
+import { Amount } from "@/components/ui/Amount";
 
 export function DailyRange({
   price,
@@ -45,18 +45,18 @@ export function DailyRange({
             />
           ) : null}
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2 text-[10px] text-[var(--muted)]">
+        <div className="mt-3 grid grid-cols-3 gap-2 text-[11px] text-[var(--muted)]">
           <div>
             <span className="block">کمینه</span>
-            <span className="numeric mt-1 block text-[var(--text)]">{formatToman(low)}</span>
+            <Amount value={low} className="mt-1 flex text-[var(--text)]" />
           </div>
           <div className="text-center">
             <span className="block">فعلی</span>
-            <span className="numeric mt-1 block font-semibold text-[var(--gold-soft)]">{formatToman(price)}</span>
+            <Amount value={price} className="mt-1 flex justify-center font-semibold text-[var(--gold-soft)]" />
           </div>
           <div className="text-left">
             <span className="block">بیشینه</span>
-            <span className="numeric mt-1 block text-[var(--text)]">{formatToman(high)}</span>
+            <Amount value={high} className="mt-1 flex justify-end text-[var(--text)]" />
           </div>
         </div>
       </div>

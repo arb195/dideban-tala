@@ -1,7 +1,8 @@
 import { CircleGauge } from "lucide-react";
 import { BubbleDetails } from "@/components/analysis/BubbleDetails";
 import { BUBBLE_ZONE_LABELS, classifyBubble } from "@/lib/analysis/score";
-import { formatSignedPercent, formatSignedToman } from "@/lib/formatters";
+import { Amount } from "@/components/ui/Amount";
+import { formatSignedPercent } from "@/lib/formatters";
 import type { BubbleAnalysis } from "@/lib/analysis/types";
 import { cn } from "@/lib/utils";
 
@@ -21,9 +22,9 @@ export function BubbleCard({ analysis }: { analysis: BubbleAnalysis | null }) {
         </div>
         <span
           className={cn(
-            "rounded-lg border px-2.5 py-1 text-[10px] font-bold",
-            tone === "negative" && "border-[var(--positive)]/25 bg-[var(--positive)]/10 text-[var(--positive)]",
-            tone === "positive" && "border-[var(--negative)]/25 bg-[var(--negative)]/10 text-[var(--negative)]",
+            "shrink-0 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[10px] font-bold",
+            tone === "negative" && "border-[var(--buy)]/30 bg-[var(--buy)]/10 text-[var(--buy)]",
+            tone === "positive" && "border-[var(--sell)]/30 bg-[var(--sell)]/10 text-[var(--sell)]",
             tone === "neutral" && "border-[var(--border)] bg-[var(--surface-2)] text-[var(--muted)]"
           )}
         >
@@ -32,7 +33,7 @@ export function BubbleCard({ analysis }: { analysis: BubbleAnalysis | null }) {
       </div>
 
       <div className="mt-5 flex flex-wrap items-end gap-x-4 gap-y-2">
-        <p className="numeric text-2xl font-black">{formatSignedToman(analysis?.amount)}</p>
+        <Amount value={analysis?.amount} signed className="text-2xl font-black" />
         <p className="numeric pb-0.5 text-sm font-black text-[var(--gold-soft)]">{formatSignedPercent(analysis?.percent)}</p>
       </div>
 

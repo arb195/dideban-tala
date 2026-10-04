@@ -1,5 +1,5 @@
 import { Coins } from "lucide-react";
-import { formatSignedToman, formatToman } from "@/lib/formatters";
+import { Amount } from "@/components/ui/Amount";
 import type { MarketAsset } from "@/lib/market/types";
 
 function CoinItem({
@@ -12,11 +12,18 @@ function CoinItem({
   bubble: MarketAsset | null | undefined;
 }) {
   return (
-    <div className="border-t border-[var(--border-soft)] py-3 first:border-t-0 sm:border-t-0 sm:border-r sm:border-[var(--border-soft)] sm:px-4 sm:first:border-r-0 sm:first:pr-0">
+    <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--surface-2)]/50 p-3 [&:nth-child(n+3)]:mt-3">
       <p className="text-xs font-bold">{title}</p>
-      <p className="numeric mt-2 text-sm font-black">{formatToman(asset?.price)}</p>
-      <p className="mt-2 text-[10px] text-[var(--muted)]">
-        حباب: <span className="numeric text-[var(--text)]">{formatSignedToman(bubble?.price)}</span>
+      <Amount value={asset?.price} className="mt-2 flex text-base font-black" />
+      <p className="mt-2 flex items-baseline gap-1.5 text-[11px] text-[var(--muted)]">
+        حباب:
+        <Amount
+          value={bubble?.price}
+          signed
+          className={
+            bubble?.price == null ? "text-[var(--text)]" : bubble.price > 0 ? "text-[var(--sell)]" : "text-[var(--buy)]"
+          }
+        />
       </p>
     </div>
   );
@@ -40,7 +47,7 @@ export function CoinGrid({ coins }: {
         <Coins className="size-4 text-[var(--gold)]" aria-hidden="true" />
         <h2 id="coins-title" className="text-sm font-bold">سکه و حباب سکه</h2>
       </div>
-      <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-x-4">
         <CoinItem title="سکه امامی" asset={coins.emami} bubble={coins.emamiBubble} />
         <CoinItem title="نیم سکه" asset={coins.half} bubble={coins.halfBubble} />
         <CoinItem title="ربع سکه" asset={coins.quarter} bubble={coins.quarterBubble} />

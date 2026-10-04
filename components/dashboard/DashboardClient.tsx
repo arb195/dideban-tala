@@ -2,7 +2,7 @@
 
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Logo } from "@/components/branding/Logo";
-import { OpportunityCard } from "@/components/analysis/OpportunityCard";
+import { ActionVerdict } from "@/components/analysis/ActionVerdict";
 import { BubbleCard } from "@/components/dashboard/BubbleCard";
 import { CoinGrid } from "@/components/dashboard/CoinGrid";
 import { CurrencyCard } from "@/components/dashboard/CurrencyCard";
@@ -84,43 +84,41 @@ export function DashboardClient({ initialData }: { initialData?: MarketSnapshot 
       </div>
 
       <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-12">
+          <ActionVerdict opportunity={data.opportunity} />
+        </div>
+
         <div className="lg:col-span-6">
           <GoldPriceCard asset={data.gold18} />
         </div>
-        <div className="lg:col-span-3">
+        <div className="sm:grid sm:grid-cols-2 sm:gap-4 lg:col-span-6 max-sm:space-y-4">
           <CurrencyCard asset={data.usd} />
-        </div>
-        <div className="lg:col-span-3">
           <OunceCard asset={data.ounce} />
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-4">
           <BubbleCard analysis={data.bubbleAnalysis} />
-        </div>
-        <div className="lg:col-span-7">
-          <OpportunityCard opportunity={data.opportunity} />
-        </div>
-
-        <div className="lg:col-span-5">
-          <DailyRange price={data.gold18?.price ?? null} low={data.gold18?.low ?? null} high={data.gold18?.high ?? null} />
-        </div>
-        <div className="lg:col-span-7">
-          <MarketOverview
-            transfer={data.meltedGoldTransfer}
-            wholesale={data.meltedGoldWholesale}
-            cash={data.meltedGoldCash}
-            mesghal={data.marketMesghal}
-          />
-        </div>
-
-        <div className="lg:col-span-8">
-          <CoinGrid coins={data.coins} />
         </div>
         <div className="lg:col-span-4">
           <DataHealth
             confidence={data.health.confidence}
             warnings={data.health.warnings}
             hasStaleData={data.health.hasStaleData}
+          />
+        </div>
+        <div className="lg:col-span-4">
+          <DailyRange price={data.gold18?.price ?? null} low={data.gold18?.low ?? null} high={data.gold18?.high ?? null} />
+        </div>
+
+        <div className="lg:col-span-6">
+          <CoinGrid coins={data.coins} />
+        </div>
+        <div className="lg:col-span-6">
+          <MarketOverview
+            transfer={data.meltedGoldTransfer}
+            wholesale={data.meltedGoldWholesale}
+            cash={data.meltedGoldCash}
+            mesghal={data.marketMesghal}
           />
         </div>
       </div>

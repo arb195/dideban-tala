@@ -1,5 +1,6 @@
 import { Database } from "lucide-react";
-import { formatMarketTime, formatToman } from "@/lib/formatters";
+import { Amount } from "@/components/ui/Amount";
+import { formatMarketTime } from "@/lib/formatters";
 import type { MarketAsset } from "@/lib/market/types";
 
 export function MarketOverview({
@@ -35,7 +36,7 @@ export function MarketOverview({
                 {formatMarketTime(asset?.timestampJalali, asset?.timestamp)}
               </p>
             </div>
-            <span className="numeric font-bold">{formatToman(asset?.price)}</span>
+            <Amount value={asset?.price} className="font-bold" />
             <span className="numeric hidden text-[10px] text-[var(--muted)] sm:inline">
               {formatMarketTime(asset?.timestampJalali, asset?.timestamp)}
             </span>

@@ -16,6 +16,7 @@ export function DashboardSkeleton() {
         <Block className="h-10 w-24" />
       </div>
       <div className="mt-6 grid gap-4 lg:grid-cols-12">
+        <Block className="h-56 lg:col-span-12" />
         <Block className="h-64 lg:col-span-6" />
         <Block className="h-64 lg:col-span-3" />
         <Block className="h-64 lg:col-span-3" />

@@ -8,12 +8,11 @@ export function SignalBadge({ signal }: { signal: MarketSignal }) {
       className={cn(
         "inline-flex min-h-8 items-center rounded-lg border px-3 text-xs font-bold",
         (signal === "STRONG_BUY" || signal === "BUY") &&
-          "border-[var(--positive)]/30 bg-[var(--positive)]/10 text-[var(--positive)]",
+          "border-[var(--buy)]/30 bg-[var(--buy)]/10 text-[var(--buy)]",
         (signal === "SELL" || signal === "STRONG_SELL") &&
-          "border-[var(--negative)]/30 bg-[var(--negative)]/10 text-[var(--negative)]",
-        signal === "NEUTRAL" && "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]",
-        (signal === "WAIT" || signal === "DATA_UNAVAILABLE") &&
-          "border-[var(--warning)]/30 bg-[var(--warning)]/10 text-[var(--warning)]"
+          "border-[var(--sell)]/30 bg-[var(--sell)]/10 text-[var(--sell)]",
+        (signal === "NEUTRAL" || signal === "WAIT" || signal === "DATA_UNAVAILABLE") &&
+          "border-[var(--hold)]/30 bg-[var(--hold)]/10 text-[var(--hold)]"
       )}
     >
       {SIGNAL_LABELS[signal]}
