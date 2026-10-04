@@ -5,20 +5,27 @@ import { getNotifyConfig } from "@/lib/notifications/config";
 import type { NotifyState } from "@/lib/notifications/events";
 
 /**
- * Storage for notification state and Web Push subscriptions.
- * - Upstash / Vercel KV (Redis REST) when KV_REST_API_URL is set — required on Vercel.
- * - A local JSON file (.data/notify-store.json) otherwise — fine on a normal server.
+ * Storage for notification state, Web Push subscriptions and Telegram subscribers.
+ * - Upstash / Vercel KV (Redis REST) when a REST URL/token is configured — required on Vercel.
+ * - A local JSON file (.data/notify-store.json) otherwise — fine on a normal server/dev machine.
  */
 export interface NotifyStore {
   getState(): Promise<NotifyState | null>;
   setState(state: NotifyState): Promise<void>;
+
   listSubscriptions(): Promise<PushSubscription[]>;
   addSubscription(subscription: PushSubscription): Promise<void>;
   removeSubscription(endpoint: string): Promise<void>;
+
+  listTelegramChatIds(): Promise<string[]>;
+  hasTelegramChatId(chatId: string): Promise<boolean>;
+  addTelegramChatId(chatId: string): Promise<void>;
+  removeTelegramChatId(chatId: string): Promise<void>;
 }
 
 const STATE_KEY = "didban:notify:state";
 const SUBS_KEY = "didban:notify:subscriptions";
+const TELEGRAM_CHATS_KEY = "didban:telegram:subscribers";
 
 class RedisStore implements NotifyStore {
   constructor(
@@ -62,18 +69,44 @@ class RedisStore implements NotifyStore {
   async removeSubscription(endpoint: string) {
     await this.command(["HDEL", SUBS_KEY, endpoint]);
   }
+
+  async listTelegramChatIds() {
+    return this.command<string[]>(["SMEMBERS", TELEGRAM_CHATS_KEY]);
+  }
+
+  async hasTelegramChatId(chatId: string) {
+    const result = await this.command<number>(["SISMEMBER", TELEGRAM_CHATS_KEY, chatId]);
+    return result === 1;
+  }
+
+  async addTelegramChatId(chatId: string) {
+    await this.command(["SADD", TELEGRAM_CHATS_KEY, chatId]);
+  }
+
+  async removeTelegramChatId(chatId: string) {
+    await this.command(["SREM", TELEGRAM_CHATS_KEY, chatId]);
+  }
 }
 
-type FileData = { state: NotifyState | null; subscriptions: Record<string, PushSubscription> };
+type FileData = {
+  state: NotifyState | null;
+  subscriptions: Record<string, PushSubscription>;
+  telegramChatIds: string[];
+};
 
 class FileStore implements NotifyStore {
   private file = path.join(process.cwd(), ".data", "notify-store.json");
 
   private async read(): Promise<FileData> {
     try {
-      return JSON.parse(await fs.readFile(this.file, "utf8")) as FileData;
+      const parsed = JSON.parse(await fs.readFile(this.file, "utf8")) as Partial<FileData>;
+      return {
+        state: parsed.state ?? null,
+        subscriptions: parsed.subscriptions ?? {},
+        telegramChatIds: parsed.telegramChatIds ?? []
+      };
     } catch {
-      return { state: null, subscriptions: {} };
+      return { state: null, subscriptions: {}, telegramChatIds: [] };
     }
   }
 
@@ -108,6 +141,26 @@ class FileStore implements NotifyStore {
     delete data.subscriptions[endpoint];
     await this.write(data);
   }
+
+  async listTelegramChatIds() {
+    return (await this.read()).telegramChatIds;
+  }
+
+  async hasTelegramChatId(chatId: string) {
+    return (await this.read()).telegramChatIds.includes(chatId);
+  }
+
+  async addTelegramChatId(chatId: string) {
+    const data = await this.read();
+    if (!data.telegramChatIds.includes(chatId)) data.telegramChatIds.push(chatId);
+    await this.write(data);
+  }
+
+  async removeTelegramChatId(chatId: string) {
+    const data = await this.read();
+    data.telegramChatIds = data.telegramChatIds.filter((id) => id !== chatId);
+    await this.write(data);
+  }
 }
 
 export function getNotifyStore(): NotifyStore {
@@ -115,7 +168,7 @@ export function getNotifyStore(): NotifyStore {
   if (redis.url && redis.token) return new RedisStore(redis.url, redis.token);
   if (process.env.VERCEL) {
     throw new Error(
-      "روی Vercel فایل‌سیستم دائمی نیست؛ یک دیتابیس Upstash/Vercel KV وصل کنید (KV_REST_API_URL و KV_REST_API_TOKEN)."
+      "روی Vercel فایل‌سیستم دائمی نیست؛ یک دیتابیس Upstash/Vercel KV وصل کنید (KV_REST_API_URL/KV_REST_API_TOKEN یا UPSTASH_REDIS_REST_URL/UPSTASH_REDIS_REST_TOKEN)."
     );
   }
   return new FileStore();

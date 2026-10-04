@@ -18,7 +18,8 @@ export function getNotifyConfig() {
     telegram: {
       token: process.env.TELEGRAM_BOT_TOKEN ?? "",
       chatIds: list(process.env.TELEGRAM_CHAT_IDS),
-      apiBase: process.env.TELEGRAM_API_BASE || "https://api.telegram.org"
+      apiBase: process.env.TELEGRAM_API_BASE || "https://api.telegram.org",
+      webhookSecret: process.env.TELEGRAM_WEBHOOK_SECRET ?? ""
     },
     bale: {
       token: process.env.BALE_BOT_TOKEN ?? "",

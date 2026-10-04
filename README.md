@@ -15,7 +15,9 @@ PWA فارسی و RTL برای رصد بازار طلای ایران، دلار 
 - TanStack Query برای cache/refetch مرورگر
 - PWA نصب‌پذیر با Service Worker اختصاصی
 - حالت آفلاین با نمایش صریح cached state
-- تست توابع مالی با Vitest
+- اعلان Web Push + Telegram/Bale با storage پایدار روی Redis
+- عضویت خودکار کاربران Telegram با `/start` و لغو با `/stop`
+- تست توابع مالی و notification helpers با Vitest
 
 ## اسکرین‌شات
 
@@ -179,19 +181,49 @@ public/icons/
 
 Business rules در `lib/analysis` هستند و componentها فقط خروجی را render می‌کنند.
 
+## اعلان‌ها و Telegram Bot
+
+مستند کامل در `docs/notifications.md` است. چک‌لیست مرحله‌به‌مرحله Telegram Production نیز در `docs/telegram-setup.md` قرار دارد. برای Production روی Vercel حداقل این موارد را تنظیم کنید:
+
+```env
+CRON_SECRET=
+NEXT_PUBLIC_SITE_URL=https://your-domain.example
+
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_WEBHOOK_SECRET=
+
+KV_REST_API_URL=
+KV_REST_API_TOKEN=
+```
+
+یا به‌جای `KV_*` از `UPSTASH_REDIS_REST_URL` و `UPSTASH_REDIS_REST_TOKEN` استفاده کنید.
+
+هر کاربری که Bot را در private chat با `/start` فعال کند، Chat ID او خودکار در Redis ذخیره می‌شود. `/stop` عضویت را حذف و `/status` وضعیت را نمایش می‌دهد. `TELEGRAM_CHAT_IDS` فقط برای گیرنده‌های ثابت/ادمین/Channel اختیاری است.
+
+Webhook Production:
+
+```text
+POST /api/telegram/webhook
+```
+
+پس از Deploy باید با Bot API و `secret_token` ثبت شود؛ دستور دقیق و تست end-to-end در `docs/notifications.md` آمده است.
+
 ## استقرار روی Vercel
 
 1. repository را روی GitHub/GitLab قرار دهید.
 2. در Vercel import کنید.
 3. Build Command همان `npm run build` است.
-4. environment variable لازم نیست.
-5. Node.js LTS جدید توصیه می‌شود.
+4. برای notification backend یک Upstash Redis/Vercel KV متصل کنید.
+5. ENVهای موردنیاز از `.env.example` را در Production تنظیم و Redeploy کنید.
+6. اگر Telegram فعال است، Webhook را روی `/api/telegram/webhook` ثبت کنید.
+7. Node.js LTS جدید توصیه می‌شود.
 
 ## محدودیت‌ها
 
 - API فعلی snapshot-only است.
 - chartهای 24H/7D/30D/90D عمداً وجود ندارند.
-- هیچ alert backend یا دیتابیس در v1 اضافه نشده است.
+- notification state و subscriberها روی Upstash Redis/Vercel KV نگهداری می‌شوند؛ در توسعه محلی fallback فایل `.data/notify-store.json` وجود دارد.
+- fan-out فعلی Telegram برای تعداد کم تا متوسط subscriber مناسب است؛ در مقیاس خیلی بزرگ باید queue/worker اضافه شود.
 - reliability نهایی به کیفیت و تازگی upstream وابسته است.
 
 ## Roadmap

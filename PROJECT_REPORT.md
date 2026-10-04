@@ -12,13 +12,19 @@
 - Safety Gate برای stale/missing/low-confidence data
 - TanStack Query، refresh دستی، skeleton، error/offline state
 - PWA با manifest، service worker، install prompt و cache policy محافظه‌کارانه
-- تست‌های Vitest برای توابع خالص مالی و lookup/fallback
-- مستندات مدل تحلیل و معماری داده تاریخی
+- تست‌های Vitest برای توابع خالص مالی، lookup/fallback و helperهای Telegram
+- Web Push و Bot notifications با Redis/file store
+- Telegram Webhook با عضویت خودکار `/start`، لغو `/stop`، وضعیت `/status` و امنیت secret-token
+- merge و dedupe گیرنده‌های ثابت Telegram با subscriberهای Redis
+- پاک‌سازی subscriberهای Telegram در خطاهای دائمی (block/deactivated/chat not found)
+- مستندات مدل تحلیل، notification backend و معماری داده تاریخی
 
 ## 2) فایل‌ها و مسیرهای اصلی
 
 ```text
 app/api/market/route.ts
+app/api/telegram/webhook/route.ts
+app/api/notify/{check,daily,test}/route.ts
 app/manifest.ts
 app/page.tsx
 components/dashboard/
@@ -32,6 +38,10 @@ lib/analysis/bubble.ts
 lib/analysis/momentum.ts
 lib/analysis/confidence.ts
 lib/analysis/score.ts
+lib/notifications/store.ts
+lib/notifications/runner.ts
+lib/notifications/telegram.ts
+lib/notifications/channels/bot.ts
 docs/analysis-model.md
 docs/historical-data.md
 tests/analysis.test.ts
@@ -139,6 +149,8 @@ npm start
 
 نتیجه اجرای تست مستقیم core: `core tests passed`.
 
+برای این بروزرسانی نیز transpile/syntax check فایل‌های تغییرکرده و smoke test مستقیم helperهای Telegram اجرا شد و موفق بود: `telegram helper smoke tests passed`.
+
 ## 10) وضعیت `npm run build`
 
 در این sandbox قابل تأیید نیست چون دانلود dependencyها از npm registry timeout می‌شود. کد برای build استاندارد Next.js 16.3.8 تنظیم شده است، اما ادعای build موفق بدون نصب dependencyها انجام نمی‌شود.
@@ -146,10 +158,23 @@ npm start
 ## 11) محدودیت‌های شناخته‌شده
 
 - snapshot-only؛ تاریخچه و chart 7D/30D/90D جعل نشده است.
-- notification backend و database عمداً در v1 وجود ندارند.
+- notification backend فعال است و روی Vercel به Redis/Upstash نیاز دارد.
+- Telegram fan-out فعلی batch محدود دارد اما برای چند هزار subscriber به بالا بهتر است queue/worker مستقل اضافه شود.
 - reliability نهایی به upstream و timestamp/quality آن وابسته است.
 - Service Worker در حالت offline می‌تواند آخرین snapshot cache‌شده را برگرداند، اما UI وضعیت offline و timestamp را صریح نمایش می‌دهد.
 
 ## 12) گام بعدی توصیه‌شده
 
 PostgreSQL یا Supabase + ingestion هر ۳۰ دقیقه، نگهداری quality metadata، سپس فعال‌سازی مدل versioned `historical-v2` پس از حداقل ۳۰ روز نمونه قابل اتکا.
+
+
+## 13) بروزرسانی Telegram subscriber flow
+
+- `POST /api/telegram/webhook` برای دریافت Updateهای Bot اضافه شد.
+- `TELEGRAM_WEBHOOK_SECRET` برای اعتبارسنجی `X-Telegram-Bot-Api-Secret-Token` الزامی است.
+- `/start` شناسه private chat را در Redis Set `didban:telegram:subscribers` ذخیره می‌کند.
+- `/stop` و `/unsubscribe` عضویت را حذف می‌کنند؛ `/status` و `/help` نیز پشتیبانی می‌شوند.
+- `TELEGRAM_CHAT_IDS` همچنان برای admin/channel ثابت قابل استفاده است و با subscriberهای داینامیک dedupe می‌شود.
+- notify jobs (`test/check/daily`) به همه subscriberهای ثبت‌شده Telegram ارسال می‌کنند.
+- خطاهای دائمی Telegram برای user blocked/deactivated/chat-not-found باعث حذف subscriber داینامیک می‌شوند.
+- راه‌اندازی Webhook و تست Production در `docs/notifications.md` مستند شده است.

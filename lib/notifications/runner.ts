@@ -6,14 +6,27 @@ import { getNotifyConfig } from "@/lib/notifications/config";
 import { detectEvents, type NotifyEvent } from "@/lib/notifications/events";
 import { buildMessage, type NotifyMessage } from "@/lib/notifications/messages";
 import { getNotifyStore, type NotifyStore } from "@/lib/notifications/store";
+import { mergeTelegramRecipients } from "@/lib/notifications/telegram";
 
 export type NotifyJob = "check" | "daily" | "test";
 
 async function deliver(message: NotifyMessage, store: NotifyStore): Promise<ChannelResult[]> {
   const config = getNotifyConfig();
+  const telegramSubscribers = await store.listTelegramChatIds();
+  const telegramChatIds = mergeTelegramRecipients(config.telegram.chatIds, telegramSubscribers);
+
   return Promise.all([
     sendWebPush(config.webPush, store, message),
-    sendBotMessage("telegram", config.telegram, message, config.siteUrl),
+    sendBotMessage(
+      "telegram",
+      { ...config.telegram, chatIds: telegramChatIds },
+      message,
+      config.siteUrl,
+      {
+        // When a user blocks/deletes the bot, do not keep retrying that dynamic subscriber forever.
+        onPermanentFailure: (chatId) => store.removeTelegramChatId(chatId)
+      }
+    ),
     sendBotMessage("bale", config.bale, message, config.siteUrl)
   ]);
 }
@@ -21,7 +34,7 @@ async function deliver(message: NotifyMessage, store: NotifyStore): Promise<Chan
 /**
  * check: alerts on bubble-sign / signal changes (and sends the daily report once its hour has passed)
  * daily: sends today's price report now if it has not been sent yet (also runs the change checks)
- * test:  sends a test message to every configured channel
+ * test:  sends a test message to every configured/dynamically subscribed channel
  */
 export async function runNotifyJob(job: NotifyJob, now = new Date()) {
   const config = getNotifyConfig();

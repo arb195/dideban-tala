@@ -6,6 +6,7 @@ import {
   type NotifyState
 } from "@/lib/notifications/events";
 import { buildMessage } from "@/lib/notifications/messages";
+import { mergeTelegramRecipients, parseTelegramCommand } from "@/lib/notifications/telegram";
 import type { MarketSignal } from "@/lib/analysis/types";
 import type { MarketSnapshot } from "@/lib/market/types";
 
@@ -168,5 +169,28 @@ describe("notification events", () => {
     expect(message.body).toContain("طلای ۱۸ عیار: 26,408,600 تومان");
     expect(message.body).toContain("دلار آزاد: 268,500 تومان");
     expect(message.body).toContain("الان زمان خرید است");
+  });
+});
+
+
+describe("telegram subscriber helpers", () => {
+  it("parses supported bot commands including payloads and bot-qualified commands", () => {
+    expect(parseTelegramCommand("/start")).toBe("start");
+    expect(parseTelegramCommand("/start campaign_1")).toBe("start");
+    expect(parseTelegramCommand("/start@didban_tala_bot")).toBe("start");
+    expect(parseTelegramCommand("/stop")).toBe("stop");
+    expect(parseTelegramCommand("/unsubscribe")).toBe("stop");
+    expect(parseTelegramCommand("/status")).toBe("status");
+    expect(parseTelegramCommand("/help")).toBe("help");
+    expect(parseTelegramCommand("سلام")).toBe("unknown");
+  });
+
+  it("merges static and dynamic Telegram recipients without duplicates", () => {
+    expect(
+      mergeTelegramRecipients(
+        ["123", "@admin_channel", "123"],
+        ["456", "123", " 789 ", ""]
+      )
+    ).toEqual(["123", "@admin_channel", "456", "789"]);
   });
 });
