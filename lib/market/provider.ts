@@ -70,11 +70,13 @@ function collectQualityWarnings(assets: Array<MarketAsset | null>) {
   return warnings;
 }
 
-export async function getMarketSnapshot(): Promise<MarketSnapshot> {
-  const response = await fetch(MARKET_ENDPOINT, {
-    headers: { Accept: "application/json" },
-    next: { revalidate: MARKET_REVALIDATE_SECONDS }
-  });
+export async function getMarketSnapshot(options: { fresh?: boolean } = {}): Promise<MarketSnapshot> {
+  const response = await fetch(
+    MARKET_ENDPOINT,
+    options.fresh
+      ? { headers: { Accept: "application/json" }, cache: "no-store" }
+      : { headers: { Accept: "application/json" }, next: { revalidate: MARKET_REVALIDATE_SECONDS } }
+  );
 
   if (!response.ok) {
     throw new Error(`Market upstream failed with status ${response.status}`);

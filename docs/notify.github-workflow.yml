@@ -1,0 +1,19 @@
+# Calls the notification check every 30 minutes (Vercel Hobby crons run only once a day).
+# Repository secrets needed: DIDBAN_URL (e.g. https://didban.vercel.app) and CRON_SECRET.
+name: didban-notify
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run notification check
+        run: |
+          curl --fail-with-body -sS --max-time 60 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.DIDBAN_URL }}/api/notify/check"
