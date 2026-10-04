@@ -1,4 +1,4 @@
-export type TelegramCommand = "start" | "stop" | "status" | "help" | "unknown";
+export type TelegramCommand = "start" | "stop" | "status" | "price" | "help" | "unknown";
 
 /** Handles /start payloads and group-qualified commands such as /start@my_bot. */
 export function parseTelegramCommand(text: string): TelegramCommand {
@@ -6,6 +6,7 @@ export function parseTelegramCommand(text: string): TelegramCommand {
   if (first === "/start") return "start";
   if (first === "/stop" || first === "/unsubscribe") return "stop";
   if (first === "/status") return "status";
+  if (first === "/price" || first === "/market") return "price";
   if (first === "/help") return "help";
   return "unknown";
 }

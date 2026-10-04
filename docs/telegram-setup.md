@@ -101,7 +101,7 @@ curl.exe "https://api.telegram.org/botYOUR_BOT_TOKEN/getWebhookInfo"
 ```powershell
 curl.exe -X POST "https://api.telegram.org/botYOUR_BOT_TOKEN/setMyCommands" `
   -H "Content-Type: application/json" `
-  -d '{"commands":[{"command":"start","description":"فعال‌سازی اعلان‌ها"},{"command":"stop","description":"غیرفعال‌سازی اعلان‌ها"},{"command":"status","description":"وضعیت عضویت"},{"command":"help","description":"راهنما"}]}'
+  -d '{"commands":[{"command":"start","description":"فعال‌سازی اعلان‌ها"},{"command":"price","description":"آخرین قیمت طلا، دلار و حباب"},{"command":"status","description":"وضعیت عضویت"},{"command":"stop","description":"غیرفعال‌سازی اعلان‌ها"},{"command":"help","description":"راهنما"}]}'
 ```
 
 یا همین commandها را از BotFather تنظیم کنید.
@@ -122,7 +122,13 @@ curl.exe -X POST "https://api.telegram.org/botYOUR_BOT_TOKEN/setMyCommands" `
 /status
 ```
 
-باید وضعیت فعال نشان داده شود.
+باید وضعیت فعال نشان داده شود. برای تست قیمت لحظه‌ای:
+
+```text
+/price
+```
+
+Bot باید آخرین قیمت طلای ۱۸ عیار، دلار آزاد، مبلغ/درصد حباب آبشده و زمان بروزرسانی را ارسال کند. این دستور برای دریافت داده به عضویت اجباری نیاز ندارد و از همان provider سمت سرور با cache بازار استفاده می‌کند.
 
 ## 8) تست ارسال واقعی از Vercel
 

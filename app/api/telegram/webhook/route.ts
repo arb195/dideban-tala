@@ -1,14 +1,16 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getMarketSnapshot } from "@/lib/market/provider";
 import { sendBotText } from "@/lib/notifications/channels/bot";
 import { getNotifyConfig } from "@/lib/notifications/config";
+import { buildMarketStatusText } from "@/lib/notifications/messages";
 import { getNotifyStore } from "@/lib/notifications/store";
 import { parseTelegramCommand } from "@/lib/notifications/telegram";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-export const maxDuration = 15;
+export const maxDuration = 20;
 
 const TelegramUpdateSchema = z
   .object({
@@ -47,10 +49,11 @@ const HELP_TEXT = [
   "🤖 دیدبان طلا",
   "",
   "با /start اعلان‌های تغییرات مهم بازار و گزارش روزانه را فعال کنید.",
-  "با /stop دریافت اعلان‌ها را متوقف کنید.",
+  "با /price آخرین قیمت طلای ۱۸ عیار، دلار آزاد و حباب آبشده را ببینید.",
   "با /status وضعیت عضویت خود را ببینید.",
+  "با /stop دریافت اعلان‌ها را متوقف کنید.",
   "",
-  "این اعلان‌ها ابزار پایش بازار هستند و توصیه قطعی خرید یا فروش نیستند."
+  "این اطلاعات ابزار پایش بازار هستند و توصیه قطعی خرید یا فروش نیستند."
 ].join("\n");
 
 export async function POST(request: Request) {
@@ -87,6 +90,28 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, ignored: "NON_PRIVATE_CHAT" });
     }
 
+    // Commands that do not require Redis are deliberately handled first.
+    // /price uses the same validated server-side provider/cache as the dashboard.
+    if (command === "price") {
+      try {
+        const snapshot = await getMarketSnapshot();
+        await reply(chatId, buildMarketStatusText(snapshot));
+        return NextResponse.json({ ok: true, action: "PRICE" });
+      } catch (error) {
+        console.error("Telegram /price market fetch failed", error);
+        await reply(
+          chatId,
+          "⚠️ در حال حاضر دریافت آخرین قیمت بازار ممکن نیست. لطفاً چند دقیقه دیگر دوباره /price را بزنید."
+        );
+        return NextResponse.json({ ok: true, action: "PRICE_UNAVAILABLE" });
+      }
+    }
+
+    if (command === "help") {
+      await reply(chatId, HELP_TEXT);
+      return NextResponse.json({ ok: true, action: "HELP" });
+    }
+
     const store = getNotifyStore();
 
     if (command === "start") {
@@ -97,6 +122,7 @@ export async function POST(request: Request) {
           "✅ اعلان‌های دیدبان طلا فعال شد.",
           "",
           "از این پس تغییرات مهم حباب/وضعیت بازار و گزارش‌های زمان‌بندی‌شده را دریافت می‌کنید.",
+          "برای آخرین قیمت بازار: /price",
           "برای بررسی وضعیت: /status",
           "برای توقف اعلان‌ها: /stop"
         ].join("\n")
@@ -115,15 +141,10 @@ export async function POST(request: Request) {
       await reply(
         chatId,
         subscribed
-          ? "✅ اعلان‌های دیدبان طلا برای شما فعال است.\nبرای توقف: /stop"
-          : "🔕 اعلان‌ها برای شما فعال نیست.\nبرای عضویت: /start"
+          ? "✅ اعلان‌های دیدبان طلا برای شما فعال است.\nبرای آخرین قیمت: /price\nبرای توقف: /stop"
+          : "🔕 اعلان‌ها برای شما فعال نیست.\nبرای آخرین قیمت: /price\nبرای عضویت: /start"
       );
       return NextResponse.json({ ok: true, action: "STATUS", subscribed });
-    }
-
-    if (command === "help") {
-      await reply(chatId, HELP_TEXT);
-      return NextResponse.json({ ok: true, action: "HELP" });
     }
 
     // Ignore ordinary user messages; this bot is notification-first, not a chat assistant.

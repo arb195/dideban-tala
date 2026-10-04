@@ -5,7 +5,7 @@ import {
   tehranClock,
   type NotifyState
 } from "@/lib/notifications/events";
-import { buildMessage } from "@/lib/notifications/messages";
+import { buildMarketStatusText, buildMessage } from "@/lib/notifications/messages";
 import { mergeTelegramRecipients, parseTelegramCommand } from "@/lib/notifications/telegram";
 import type { MarketSignal } from "@/lib/analysis/types";
 import type { MarketSnapshot } from "@/lib/market/types";
@@ -181,8 +181,24 @@ describe("telegram subscriber helpers", () => {
     expect(parseTelegramCommand("/stop")).toBe("stop");
     expect(parseTelegramCommand("/unsubscribe")).toBe("stop");
     expect(parseTelegramCommand("/status")).toBe("status");
+    expect(parseTelegramCommand("/price")).toBe("price");
+    expect(parseTelegramCommand("/price@didban_tala_bot")).toBe("price");
+    expect(parseTelegramCommand("/market")).toBe("price");
     expect(parseTelegramCommand("/help")).toBe("help");
     expect(parseTelegramCommand("سلام")).toBe("unknown");
+  });
+
+
+  it("builds the on-demand /price response with gold, dollar and melted-gold bubble", () => {
+    const text = buildMarketStatusText(snapshot(-1.6, "BUY"));
+    expect(text).toContain("طلای ۱۸ عیار: 26,408,600 تومان");
+    expect(text).toContain("0.70٪");
+    expect(text).toContain("دلار آزاد: 268,500 تومان");
+    expect(text).toContain("0.22٪");
+    expect(text).toContain("حباب آبشده:");
+    expect(text).toContain("1,933,700 تومان");
+    expect(text).toContain("1.60٪");
+    expect(text).toContain("1405/07/12 16:30:00");
   });
 
   it("merges static and dynamic Telegram recipients without duplicates", () => {

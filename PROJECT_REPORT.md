@@ -14,7 +14,7 @@
 - PWA با manifest، service worker، install prompt و cache policy محافظه‌کارانه
 - تست‌های Vitest برای توابع خالص مالی، lookup/fallback و helperهای Telegram
 - Web Push و Bot notifications با Redis/file store
-- Telegram Webhook با عضویت خودکار `/start`، لغو `/stop`، وضعیت `/status` و امنیت secret-token
+- Telegram Webhook با عضویت خودکار `/start`، لغو `/stop`، وضعیت `/status`، قیمت لحظه‌ای `/price` و امنیت secret-token
 - merge و dedupe گیرنده‌های ثابت Telegram با subscriberهای Redis
 - پاک‌سازی subscriberهای Telegram در خطاهای دائمی (block/deactivated/chat not found)
 - مستندات مدل تحلیل، notification backend و معماری داده تاریخی
@@ -149,7 +149,7 @@ npm start
 
 نتیجه اجرای تست مستقیم core: `core tests passed`.
 
-برای این بروزرسانی نیز transpile/syntax check فایل‌های تغییرکرده و smoke test مستقیم helperهای Telegram اجرا شد و موفق بود: `telegram helper smoke tests passed`.
+برای بروزرسانی Telegram جدید، transpile/syntax check همه ۶۲ فایل TypeScript/TSX و smoke test مستقیم command parser و متن پاسخ `/price` اجرا شد و موفق بود: `Telegram /price smoke tests passed`. تلاش برای `npm ci --no-audit --no-fund --prefer-offline` نیز انجام شد اما registry npm در این محیط طی ۱۸۰ ثانیه timeout شد؛ بنابراین اجرای کامل Vitest/ESLint/Next build در این sandbox قابل تأیید نبود.
 
 ## 10) وضعیت `npm run build`
 
@@ -178,3 +178,13 @@ PostgreSQL یا Supabase + ingestion هر ۳۰ دقیقه، نگهداری quali
 - notify jobs (`test/check/daily`) به همه subscriberهای ثبت‌شده Telegram ارسال می‌کنند.
 - خطاهای دائمی Telegram برای user blocked/deactivated/chat-not-found باعث حذف subscriber داینامیک می‌شوند.
 - راه‌اندازی Webhook و تست Production در `docs/notifications.md` مستند شده است.
+
+## 14) بروزرسانی Telegram `/price`
+
+- دستور `/price` اضافه شد و alias داخلی `/market` نیز پشتیبانی می‌شود.
+- پاسخ شامل آخرین قیمت طلای ۱۸ عیار، دلار آزاد، مبلغ و درصد حباب آبشده و زمان آخرین بروزرسانی است.
+- داده از `getMarketSnapshot()` و همان validation/cache سمت سرور داشبورد گرفته می‌شود؛ هیچ قیمت زنده‌ای hardcode نشده است.
+- `/price` برای کارکرد خود به Redis وابسته نیست، بنابراین حتی پیش از عضویت نیز قابل استفاده است.
+- اگر upstream بازار موقتاً در دسترس نباشد، Bot پیام خطای فارسی قابل‌فهم می‌دهد و Telegram update بی‌جهت retry نمی‌شود.
+- Help/Start/Status و مستندات BotFather برای معرفی `/price` بروزرسانی شدند.
+- تست parser و متن پاسخ بازار برای `/price` اضافه شد.

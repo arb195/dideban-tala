@@ -17,6 +17,7 @@ PWA فارسی و RTL برای رصد بازار طلای ایران، دلار 
 - حالت آفلاین با نمایش صریح cached state
 - اعلان Web Push + Telegram/Bale با storage پایدار روی Redis
 - عضویت خودکار کاربران Telegram با `/start` و لغو با `/stop`
+- دستور `/price` برای دریافت آنی آخرین قیمت طلای ۱۸ عیار، دلار آزاد و حباب آبشده
 - تست توابع مالی و notification helpers با Vitest
 
 ## اسکرین‌شات
@@ -198,7 +199,7 @@ KV_REST_API_TOKEN=
 
 یا به‌جای `KV_*` از `UPSTASH_REDIS_REST_URL` و `UPSTASH_REDIS_REST_TOKEN` استفاده کنید.
 
-هر کاربری که Bot را در private chat با `/start` فعال کند، Chat ID او خودکار در Redis ذخیره می‌شود. `/stop` عضویت را حذف و `/status` وضعیت را نمایش می‌دهد. `TELEGRAM_CHAT_IDS` فقط برای گیرنده‌های ثابت/ادمین/Channel اختیاری است.
+هر کاربری که Bot را در private chat با `/start` فعال کند، Chat ID او خودکار در Redis ذخیره می‌شود. `/stop` عضویت را حذف، `/status` وضعیت را نمایش می‌دهد و `/price` آخرین قیمت طلای ۱۸ عیار، دلار آزاد و حباب آبشده را از همان provider معتبر سمت سرور برمی‌گرداند. `TELEGRAM_CHAT_IDS` فقط برای گیرنده‌های ثابت/ادمین/Channel اختیاری است.
 
 Webhook Production:
 

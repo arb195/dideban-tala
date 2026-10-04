@@ -1,5 +1,11 @@
 import { getActionCopy } from "@/lib/analysis/action";
-import { formatNumber, formatSignedNumber, formatSignedPercent, formatUsd } from "@/lib/formatters";
+import {
+  formatNumber,
+  formatSignedNumber,
+  formatSignedPercent,
+  formatSignedToman,
+  formatUsd
+} from "@/lib/formatters";
 import type { MarketAsset, MarketSnapshot } from "@/lib/market/types";
 import type { NotifyEvent } from "@/lib/notifications/events";
 
@@ -29,6 +35,32 @@ function jalaliToday(now: Date) {
     month: "long",
     day: "numeric"
   }).format(now);
+}
+
+/**
+ * Compact on-demand market snapshot used by the Telegram /price command.
+ * Values come from the same validated/cached server-side market provider as the dashboard.
+ */
+export function buildMarketStatusText(snapshot: MarketSnapshot) {
+  const bubble = snapshot.bubbleAnalysis;
+  const bubbleAmount = formatSignedToman(bubble?.amount);
+  const bubblePercent = formatSignedPercent(bubble?.percent);
+  const updatedAt = snapshot.generatedAtJalali || "—";
+
+  return [
+    "📊 آخرین وضعیت بازار — دیدبان طلا",
+    "",
+    `🥇 ${priceLine("طلای ۱۸ عیار", snapshot.gold18)}`,
+    `💵 ${priceLine("دلار آزاد", snapshot.usd)}`,
+    `🫧 حباب آبشده: ${bubbleAmount} (${bubblePercent})`,
+    "",
+    `🕒 آخرین بروزرسانی: ${updatedAt}`,
+    snapshot.health.hasStaleData ? "⚠️ بخشی از داده‌های بازار با تأخیر بروزرسانی شده‌اند." : null,
+    "",
+    "اطلاعات صرفاً برای بررسی بازار است و توصیه قطعی معاملاتی نیست."
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\n");
 }
 
 export function buildMessage(
