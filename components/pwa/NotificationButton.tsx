@@ -23,7 +23,9 @@ const LABELS: Record<Status, string> = {
   busy: "در حال انجام…"
 };
 
-function base64UrlToUint8Array(value: string): Uint8Array {
+function base64UrlToUint8Array(
+  value: string
+): Uint8Array<ArrayBuffer> {
   const padded = (
     value + "=".repeat((4 - (value.length % 4)) % 4)
   )
@@ -32,10 +34,13 @@ function base64UrlToUint8Array(value: string): Uint8Array {
 
   const raw = window.atob(padded);
 
-  return Uint8Array.from(
-    raw,
-    (char) => char.charCodeAt(0)
-  );
+  const bytes = new Uint8Array(raw.length);
+
+  for (let i = 0; i < raw.length; i++) {
+    bytes[i] = raw.charCodeAt(i);
+  }
+
+  return bytes;
 }
 
 function isPushSupported(): boolean {
