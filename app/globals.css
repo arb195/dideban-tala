@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #090a0b;
+  --surface: #111315;
+  --surface-2: #171a1d;
+  --surface-3: #1d2024;
+  --border: #2b2f34;
+  --border-soft: #22262a;
+  --text: #f7f7f2;
+  --muted: #9b9fa6;
+  --gold: #e8b94d;
+  --gold-soft: #f5d77f;
+  --positive: #51b98c;
+  --negative: #e07b73;
+  --warning: #e7ae5e;
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 82% -10%, rgba(232, 185, 77, 0.08), transparent 26rem),
+    var(--bg);
+  color: var(--text);
+  font-family: Tahoma, "Segoe UI", "Noto Sans Arabic", "Noto Sans", sans-serif;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+a,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: rgba(232, 185, 77, 0.28);
+}
+
+.numeric {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.surface {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+}
+
+.subtle-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #171a1d 25%, #22262a 50%, #171a1d 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+@keyframes shimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

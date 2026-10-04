@@ -1,0 +1,199 @@
+# دیدبان طلا
+
+PWA فارسی و RTL برای رصد بازار طلای ایران، دلار آزاد، اونس جهانی، آبشده/مثقال، حباب و امتیاز فرصت قابل توضیح.
+
+> این پروژه ابزار پشتیبان تصمیم است، نه سیستم معامله خودکار و نه توصیه قطعی مالی.
+
+## نمای کلی
+
+- داشبورد mobile-first با رابط dark-first و accent طلایی
+- داده زنده از `latest-toman.json`
+- provider متمرکز server-side و validation با Zod
+- محاسبه مستقل حباب آبشده
+- Opportunity Score از ۰ تا ۱۰۰ با دلایل قابل توضیح
+- confidence جدا از score و Safety Gate برای داده ضعیف
+- TanStack Query برای cache/refetch مرورگر
+- PWA نصب‌پذیر با Service Worker اختصاصی
+- حالت آفلاین با نمایش صریح cached state
+- تست توابع مالی با Vitest
+
+## اسکرین‌شات
+
+پس از اجرای پروژه، یک اسکرین‌شات از داشبورد در این بخش قرار دهید.
+
+## پشته فنی
+
+- Next.js latest stable + App Router
+- React + TypeScript
+- Tailwind CSS v4
+- TanStack Query
+- Zod
+- Lucide Icons
+- Vitest
+- ESLint + Prettier
+
+برای این نسخه به chart library نیاز نشده است؛ API سری زمانی تاریخی ندارد و chart ساختگی تولید نمی‌شود.
+
+## Taste Skill
+
+پیش از بازطراحی UI، skill زیر را نصب/مطالعه کنید:
+
+```bash
+npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"
+```
+
+پارامترهای طراحی این پروژه:
+
+```text
+DESIGN_VARIANCE: 6/10
+MOTION_INTENSITY: 3/10
+VISUAL_DENSITY: 7/10
+```
+
+رابط عمداً از hero بزرگ، glassmorphism زیاد، gradientهای نمایشی و dashboard مصنوعی دوری می‌کند.
+
+## نصب و توسعه
+
+```bash
+npm install
+npm run dev
+```
+
+سپس `http://localhost:3000` را باز کنید.
+
+## دستورات تولید
+
+```bash
+npm run lint
+npm run test
+npm run typecheck
+npm run build
+npm start
+```
+
+## منبع بازار و cache
+
+منبع:
+
+```text
+https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/latest-toman.json
+```
+
+- revalidate سرور: حدود ۱۸۰۰ ثانیه
+- staleTime مرورگر: ۳۰ دقیقه
+- refetch interval مرورگر: ۳۰ دقیقه
+- refresh دستی: بدون پاک‌کردن داده فعلی
+- full upstream JSON به browser ارسال نمی‌شود
+
+## Symbolهای اصلی
+
+```text
+GOLD_18K_IRR
+GOLD_24K_IRR
+USD_IRR_FREE
+XAU_USD
+GOLD_MESGHAL_IRR
+GOLD_MELTED_TRANSFER
+GOLD_MELTED_WHOLESALE
+GOLD_FUTURES
+GOLD_17
+GOLD_17_TRANSFER
+COIN_EMAMI_IRR
+COIN_EMAMI_BUBBLE_IRR
+COIN_HALF_IRR
+COIN_HALF_BUBBLE_IRR
+COIN_QUARTER_IRR
+COIN_QUARTER_BUBBLE_IRR
+COIN_GRAMI_IRR
+COIN_GRAMI_BUBBLE_IRR
+```
+
+هر asset با `symbol` پیدا می‌شود، نه index آرایه.
+
+## فرمول حباب
+
+محاسبه مستقل ارزش تئوریک:
+
+```text
+(XAU/USD × USD/IRT) / 9.5742
+```
+
+اگر `GOLD_17` معتبر و fresh باشد، مرجع provider ترجیح داده می‌شود. مقدار مستقل fallback و consistency check است.
+
+```text
+Bubble Amount = Market - Theoretical
+Bubble Percent = (Market - Theoretical) / Theoretical × 100
+```
+
+`GOLD_17_TRANSFER.change_pct` هرگز به‌عنوان bubble percentage استفاده نمی‌شود.
+
+## فرمول Opportunity Score
+
+```text
+Bubble Score = clamp(50 - bubblePercent × 12.5, 0, 100)
+
+Momentum = gold18 × 0.50 + USD × 0.30 + ounce × 0.20
+Momentum Score = clamp(50 + Momentum × 10, 0, 100)
+
+Opportunity Score = Bubble Score × 0.75 + Momentum Score × 0.25
+```
+
+## confidence و Safety Gate
+
+confidence از 100 شروع می‌شود:
+
+- stale critical input: `-40`
+- missing critical input: `-50`
+- `spike`: `-20`
+- `ohlc_inconsistent`: `-15`
+- theoretical divergence > 1%: `-10`
+- theoretical divergence > 2%: `-15` اضافه
+- timestamp skew > 45 min: `-15`
+
+اگر confidence کمتر از 60 باشد، label خرید/فروش صادر نمی‌شود و وضعیت `WAIT` نمایش داده می‌شود. داده لازم مفقود باشد، `DATA_UNAVAILABLE` است.
+
+## PWA
+
+- `app/manifest.ts`
+- iconهای 192/512/maskable از لوگوی اصلی
+- Service Worker در `public/sw.js`
+- static assets: Cache First
+- navigation: Network First
+- `/api/market`: Network First
+- offline state با متن صریح «آخرین داده ذخیره‌شده»
+- CTA نصب با `beforeinstallprompt` و رفتار مناسب iOS
+
+## ساختار
+
+```text
+app/
+components/
+hooks/
+lib/market/
+lib/analysis/
+docs/
+tests/
+public/branding/
+public/icons/
+```
+
+Business rules در `lib/analysis` هستند و componentها فقط خروجی را render می‌کنند.
+
+## استقرار روی Vercel
+
+1. repository را روی GitHub/GitLab قرار دهید.
+2. در Vercel import کنید.
+3. Build Command همان `npm run build` است.
+4. environment variable لازم نیست.
+5. Node.js LTS جدید توصیه می‌شود.
+
+## محدودیت‌ها
+
+- API فعلی snapshot-only است.
+- chartهای 24H/7D/30D/90D عمداً وجود ندارند.
+- هیچ alert backend یا دیتابیس در v1 اضافه نشده است.
+- reliability نهایی به کیفیت و تازگی upstream وابسته است.
+
+## Roadmap
+
+بهترین گام بعدی: PostgreSQL/Supabase + ingestion زمان‌بندی‌شده هر ۳۰ دقیقه. جزئیات در `docs/historical-data.md` آمده است.
