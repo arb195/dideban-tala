@@ -24,8 +24,8 @@ export function DashboardClient({ initialData }: { initialData?: MarketSnapshot 
   return <MarketLayout initialData={initialData}>{data => <>
     <PageIntro kicker="صفحه اصلی · تحلیل بازار" title="رصد قیمت طلا" description="نرخ روز، حباب آبشده و فرصت‌های بازار بر اساس داده ثبت‌شده؛ بدون نمودار و پیش‌بینی ساختگی." icon={Gem} />
     <div className="mt-5 grid gap-4 lg:grid-cols-12">
-      <div className="lg:col-span-7"><GoldPriceCard asset={data.gold18}/></div>
-      <div className="lg:col-span-5"><ActionVerdict opportunity={data.opportunity}/></div>
+      <div className="lg:col-span-8"><ActionVerdict opportunity={data.opportunity}/></div>
+      <div className="lg:col-span-4"><GoldPriceCard asset={data.gold18}/></div>
       <div className="sm:grid sm:grid-cols-2 sm:gap-4 lg:col-span-7 max-sm:space-y-4"><CurrencyCard asset={data.usd} title="دلار آزاد" href="/currencies/usd" /><CurrencyCard asset={data.eur} title="یورو آزاد" href="/currencies/eur" /></div>
       <div className="lg:col-span-5"><BubbleCard analysis={data.bubbleAnalysis}/></div>
       <div className="lg:col-span-6"><DailyRange price={data.gold18?.price ?? null} low={data.gold18?.low ?? null} high={data.gold18?.high ?? null}/></div>
