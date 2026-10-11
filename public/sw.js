@@ -1,7 +1,7 @@
 // Registered as /sw.js?mode=dev during development: push only, no caching
 // (dev asset URLs are not content-hashed, so caching them serves stale files).
 const DEV_MODE = new URL(self.location.href).searchParams.get("mode") === "dev";
-const STATIC_CACHE = "didban-static-v3";
+const STATIC_CACHE = "didban-static-v4";
 const DATA_CACHE = "didban-data-v3";
 const APP_SHELL = ["/", "/offline", "/manifest.webmanifest", "/branding/logo.png", "/branding/mark.png", "/icons/icon-192.png"];
 

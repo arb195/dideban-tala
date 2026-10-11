@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Menu, RefreshCw, X } from "lucide-react";
 import { Logo } from "@/components/branding/Logo";
 import { MarketNavigation } from "@/components/layout/MarketNavigation";
+import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
 import { UpdateStatus } from "@/components/dashboard/UpdateStatus";
 import { NotificationButton } from "@/components/pwa/NotificationButton";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ export function MarketHeader({ data, fetching, onRefresh }: {data: MarketSnapsho
       <Link href="/" aria-label="دیدبان طلا، صفحه اصلی"><Logo /></Link>
       <div className="market-header-actions">
         <div className="hidden sm:block"><UpdateStatus generatedAt={data.generatedAt} generatedAtJalali={data.generatedAtJalali} hasStaleData={data.health.hasStaleData} /></div>
+        <ThemeSwitch />
         <NotificationButton />
         <button type="button" onClick={onRefresh} disabled={fetching} className="market-action-button" aria-label="بروزرسانی داده بازار">
           <RefreshCw className={cn("size-4", fetching && "animate-spin")} aria-hidden="true" />

@@ -23,13 +23,34 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#090a0b",
-  colorScheme: "dark"
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#090a0b" }
+  ],
+  colorScheme: "normal"
 };
+
+// Executes before React hydrates, avoiding a flash of the wrong theme on reload.
+// When no manual preference exists, the device's color scheme is used.
+const themeBootstrap = `
+(function () {
+  var mode = 'system';
+  try {
+    var saved = localStorage.getItem('dideban-theme-preference');
+    if (saved === 'light' || saved === 'dark' || saved === 'system') mode = saved;
+  } catch (_) {}
+  var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var root = document.documentElement;
+  root.dataset.theme = dark ? 'dark' : 'light';
+  root.dataset.themePreference = mode;
+  root.style.colorScheme = root.dataset.theme;
+})();
+`;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="fa" dir="rtl" className={iranSansX.variable}>
+    <html lang="fa" dir="rtl" className={iranSansX.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
       <body>
         <Providers>
           {children}

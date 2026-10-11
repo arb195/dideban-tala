@@ -44,7 +44,7 @@ export function ActionVerdict({ opportunity }: { opportunity: OpportunityResult 
         <div>
           <p className="text-xs font-semibold text-[var(--muted)]">پیشنهاد دیدبان برای همین لحظه</p>
           <div className="mt-3 flex items-center gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[var(--accent)] text-[#0b0c0d] shadow-[0_0_32px_-6px_var(--accent)] sm:size-16">
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[var(--accent)] text-[var(--on-action)] shadow-[0_0_32px_-6px_var(--accent)] sm:size-16">
               <Icon className="size-7 sm:size-8" strokeWidth={2.4} aria-hidden="true" />
             </span>
             <div className="min-w-0">

@@ -40,7 +40,7 @@ export function DailyRange({
         <div className="relative h-2 rounded-full bg-[var(--surface-3)]" aria-hidden="true">
           {position !== null ? (
             <span
-              className="absolute top-1/2 size-3.5 -translate-y-1/2 rounded-full border-2 border-[#0d0f10] bg-[var(--gold)] shadow-sm"
+              className="absolute top-1/2 size-3.5 -translate-y-1/2 rounded-full border-2 border-[var(--surface)] bg-[var(--gold)] shadow-sm"
               style={{ insetInlineStart: `calc(${position}% - 7px)` }}
             />
           ) : null}

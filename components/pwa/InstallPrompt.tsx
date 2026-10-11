@@ -55,12 +55,12 @@ export function InstallPrompt() {
   };
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-[var(--border)] bg-[#111315f2] p-4 shadow-2xl backdrop-blur-md sm:bottom-5">
+    <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-2xl backdrop-blur-md sm:bottom-5">
       <button
         type="button"
         onClick={dismiss}
         aria-label="بستن پیشنهاد نصب"
-        className="absolute left-3 top-3 grid size-8 place-items-center rounded-lg text-[var(--muted)] transition hover:bg-white/5 hover:text-white active:scale-95"
+        className="absolute left-3 top-3 grid size-8 place-items-center rounded-lg text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--text)] active:scale-95"
       >
         <X className="size-4" aria-hidden="true" />
       </button>
@@ -79,7 +79,7 @@ export function InstallPrompt() {
             <button
               type="button"
               onClick={install}
-              className="mt-3 min-h-10 rounded-xl bg-[var(--gold)] px-4 text-xs font-bold text-[#17120a] transition hover:brightness-105 active:translate-y-px"
+              className="mt-3 min-h-10 rounded-xl bg-[var(--gold-fill)] px-4 text-xs font-bold text-[var(--on-gold)] transition hover:brightness-105 active:translate-y-px"
             >
               نصب برنامه
             </button>
