@@ -8,3 +8,4 @@ coverage
 *.log
 .data
 yarn.lock
+package-lock.json
