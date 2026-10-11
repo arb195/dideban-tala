@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "دیدبان طلا",
     short_name: "دیدبان",
-    description: "رصد قیمت طلا، دلار، حباب آبشده و وضعیت بازار",
+    description: "رصد طلا، ارز و سکه و تبدیل واحدهای بازار",
     start_url: "/",
     display: "standalone",
     background_color: "#090a0b",

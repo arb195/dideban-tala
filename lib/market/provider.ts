@@ -94,6 +94,16 @@ export async function getMarketSnapshot(options: { fresh?: boolean } = {}): Prom
   const gold18 = get(MARKET_SYMBOLS.GOLD_18);
   const gold24 = get(MARKET_SYMBOLS.GOLD_24);
   const usd = get(MARKET_SYMBOLS.USD_FREE);
+  const eur = get(MARKET_SYMBOLS.EUR_FREE);
+  const aed = get(MARKET_SYMBOLS.AED_FREE);
+  const gbp = get(MARKET_SYMBOLS.GBP_FREE);
+  const cad = get(MARKET_SYMBOLS.CAD_FREE);
+  const chf = get(MARKET_SYMBOLS.CHF_FREE);
+  const tryRate = get(MARKET_SYMBOLS.TRY_FREE);
+  const cny = get(MARKET_SYMBOLS.CNY_FREE);
+  const usdt = get(MARKET_SYMBOLS.USDT_IRT);
+  const btc = get(MARKET_SYMBOLS.BTC_USD);
+  const eth = get(MARKET_SYMBOLS.ETH_USD);
   const ounce = get(MARKET_SYMBOLS.XAU_USD);
   const marketMesghal = get(MARKET_SYMBOLS.GOLD_MESGHAL);
   const theoreticalMesghal = get(MARKET_SYMBOLS.THEORETICAL_MESGHAL);
@@ -105,6 +115,8 @@ export async function getMarketSnapshot(options: { fresh?: boolean } = {}): Prom
   const coins = {
     emami: get(MARKET_SYMBOLS.COIN_EMAMI),
     emamiBubble: get(MARKET_SYMBOLS.COIN_EMAMI_BUBBLE),
+    bahar: get(MARKET_SYMBOLS.COIN_BAHAR),
+    baharBubble: get(MARKET_SYMBOLS.COIN_BAHAR_BUBBLE),
     half: get(MARKET_SYMBOLS.COIN_HALF),
     halfBubble: get(MARKET_SYMBOLS.COIN_HALF_BUBBLE),
     quarter: get(MARKET_SYMBOLS.COIN_QUARTER),
@@ -174,6 +186,16 @@ export async function getMarketSnapshot(options: { fresh?: boolean } = {}): Prom
     gold18,
     gold24,
     usd,
+    eur,
+    aed,
+    gbp,
+    cad,
+    chf,
+    tryRate,
+    cny,
+    usdt,
+    btc,
+    eth,
     ounce,
     marketMesghal,
     theoreticalMesghal,
@@ -183,6 +205,8 @@ export async function getMarketSnapshot(options: { fresh?: boolean } = {}): Prom
     sourceBubble,
     coins.emami,
     coins.emamiBubble,
+    coins.bahar,
+    coins.baharBubble,
     coins.half,
     coins.halfBubble,
     coins.quarter,
@@ -212,6 +236,16 @@ export async function getMarketSnapshot(options: { fresh?: boolean } = {}): Prom
     gold18,
     gold24,
     usd,
+    eur,
+    aed,
+    gbp,
+    cad,
+    chf,
+    tryRate,
+    cny,
+    usdt,
+    btc,
+    eth,
     ounce,
     marketMesghal,
     theoreticalMesghal,

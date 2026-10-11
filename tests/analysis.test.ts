@@ -29,6 +29,7 @@ function asset(overrides: Partial<MarketAsset> = {}): MarketAsset {
     changePercent: 2,
     currency: "IRT",
     unit: "unit",
+    unitSize: 1,
     timestamp: "2026-10-04T10:00:00.000Z",
     timestampTehran: "2026-10-04T13:30:00+03:30",
     timestampJalali: "1405/07/12 13:30:00",

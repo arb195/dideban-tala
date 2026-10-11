@@ -6,8 +6,8 @@ import { iranSansX } from "@/app/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "دیدبان طلا | قیمت و حباب طلا",
-  description: "رصد قیمت طلای ۱۸ عیار، دلار آزاد، اونس جهانی، حباب آبشده و وضعیت بازار",
+  title: "دیدبان طلا | تحلیل طلا، ارز و سکه",
+  description: "رصد قیمت طلا، دلار و یورو، سکه و حباب، ارزهای پرکاربرد و رمزارزها همراه با مبدل هوشمند واحدهای بازار",
   applicationName: "دیدبان طلا",
   manifest: "/manifest.webmanifest",
   icons: {

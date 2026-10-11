@@ -10,7 +10,7 @@ export default function OfflinePage() {
         <WifiOff className="mx-auto size-8 text-[var(--gold)]" aria-hidden="true" />
         <h1 className="mt-4 text-xl font-bold">حالت آفلاین</h1>
         <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
-          اتصال اینترنت در دسترس نیست. اگر داده‌ای در حافظه مرورگر ذخیره شده باشد، صفحه اصلی همان آخرین داده ذخیره‌شده را با برچسب آفلاین نمایش می‌دهد.
+          اتصال اینترنت در دسترس نیست. اگر داده‌ای در حافظه مرورگر ذخیره شده باشد، صفحات بازار همان آخرین داده ذخیره‌شده را با برچسب آفلاین نمایش می‌دهد.
         </p>
         <Link
           href="/"

@@ -1,58 +1,33 @@
-import { Coins } from "lucide-react";
+import Link from "next/link";
+import { Coins, ArrowUpLeft } from "lucide-react";
 import { Amount } from "@/components/ui/Amount";
-import type { MarketAsset } from "@/lib/market/types";
+import { calculateCoinPremium } from "@/lib/analysis/market-insights";
+import { formatSignedPercent } from "@/lib/formatters";
+import type { MarketAsset, MarketSnapshot } from "@/lib/market/types";
 
-function CoinItem({
-  title,
-  asset,
-  bubble
-}: {
-  title: string;
-  asset: MarketAsset | null | undefined;
-  bubble: MarketAsset | null | undefined;
-}) {
-  return (
-    <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--surface-2)]/50 p-3 [&:nth-child(n+3)]:mt-3">
-      <p className="text-xs font-bold">{title}</p>
-      <Amount value={asset?.price} className="mt-2 flex text-base font-black" />
-      <p className="mt-2 flex items-baseline gap-1.5 text-[11px] text-[var(--muted)]">
-        حباب:
-        <Amount
-          value={bubble?.price}
-          signed
-          className={
-            bubble?.price == null ? "text-[var(--text)]" : bubble.price > 0 ? "text-[var(--sell)]" : "text-[var(--buy)]"
-          }
-        />
-      </p>
-    </div>
-  );
+function CoinItem({ title, asset, bubble }: { title: string; asset: MarketAsset | null | undefined; bubble: MarketAsset | null | undefined }) {
+  const premium = calculateCoinPremium(asset, bubble);
+  return <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--surface-2)]/50 p-3 overflow-x-auto">
+    <p className="text-xs font-bold">{title}</p>
+    <Amount value={asset?.price} className="mt-2 flex text-base font-black"/>
+    <p className="mt-2 flex flex-wrap items-baseline gap-1.5 text-[11px] text-[var(--muted)]">حباب: <Amount value={bubble?.price} signed className={bubble?.price == null ? "text-[var(--text)]" : bubble.price > 0 ? "text-[var(--sell)]" : "text-[var(--buy)]"}/></p>
+    <p className="numeric mt-1 text-[11px] font-semibold text-[var(--gold-soft)]">{formatSignedPercent(premium?.percent)}</p>
+  </div>;
 }
 
-export function CoinGrid({ coins }: {
-  coins: {
-    emami?: MarketAsset | null;
-    emamiBubble?: MarketAsset | null;
-    half?: MarketAsset | null;
-    halfBubble?: MarketAsset | null;
-    quarter?: MarketAsset | null;
-    quarterBubble?: MarketAsset | null;
-    gerami?: MarketAsset | null;
-    geramiBubble?: MarketAsset | null;
-  };
-}) {
-  return (
-    <section className="surface p-4 sm:p-5" aria-labelledby="coins-title">
-      <div className="flex items-center gap-2">
-        <Coins className="size-4 text-[var(--gold)]" aria-hidden="true" />
-        <h2 id="coins-title" className="text-sm font-bold">سکه و حباب سکه</h2>
-      </div>
-      <div className="mt-4 grid grid-cols-2 gap-x-4">
-        <CoinItem title="سکه امامی" asset={coins.emami} bubble={coins.emamiBubble} />
-        <CoinItem title="نیم سکه" asset={coins.half} bubble={coins.halfBubble} />
-        <CoinItem title="ربع سکه" asset={coins.quarter} bubble={coins.quarterBubble} />
-        <CoinItem title="سکه گرمی" asset={coins.gerami} bubble={coins.geramiBubble} />
-      </div>
-    </section>
-  );
+export function CoinGrid({ coins }: { coins: MarketSnapshot["coins"] }) {
+  return <section className="surface p-4 sm:p-5" aria-labelledby="coins-title">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-2"><Coins className="size-4 text-[var(--gold)]" aria-hidden="true"/><h2 id="coins-title" className="text-sm font-bold">سکه و حباب سکه</h2></div>
+      <Link href="/coins" className="inline-flex min-h-8 items-center gap-1 text-[11px] font-bold text-[var(--gold-soft)] hover:underline">تحلیل کامل <ArrowUpLeft className="size-3.5" aria-hidden="true"/></Link>
+    </div>
+    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <CoinItem title="سکه امامی" asset={coins.emami} bubble={coins.emamiBubble}/>
+      <CoinItem title="بهار آزادی" asset={coins.bahar} bubble={coins.baharBubble}/>
+      <CoinItem title="نیم سکه" asset={coins.half} bubble={coins.halfBubble}/>
+      <CoinItem title="ربع سکه" asset={coins.quarter} bubble={coins.quarterBubble}/>
+      <CoinItem title="سکه گرمی" asset={coins.gerami} bubble={coins.geramiBubble}/>
+    </div>
+    <p className="mt-3 text-[10px] text-[var(--muted)]">درصد حباب فقط برای داده‌های قابل اتکا محاسبه می‌شود.</p>
+  </section>;
 }

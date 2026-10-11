@@ -13,6 +13,7 @@ export type MarketAsset = {
   changePercent: number | null;
   currency: string;
   unit: string;
+  unitSize: number;
   timestamp: string | null;
   timestampTehran: string | null;
   timestampJalali: string | null;
@@ -27,6 +28,16 @@ export type MarketSnapshot = {
   gold18: MarketAsset | null;
   gold24: MarketAsset | null;
   usd: MarketAsset | null;
+  eur: MarketAsset | null;
+  aed: MarketAsset | null;
+  gbp: MarketAsset | null;
+  cad: MarketAsset | null;
+  chf: MarketAsset | null;
+  tryRate: MarketAsset | null;
+  cny: MarketAsset | null;
+  usdt: MarketAsset | null;
+  btc: MarketAsset | null;
+  eth: MarketAsset | null;
   ounce: MarketAsset | null;
   marketMesghal: MarketAsset | null;
   theoreticalMesghal: MarketAsset | null;
@@ -37,6 +48,8 @@ export type MarketSnapshot = {
   coins: {
     emami?: MarketAsset | null;
     emamiBubble?: MarketAsset | null;
+    bahar?: MarketAsset | null;
+    baharBubble?: MarketAsset | null;
     half?: MarketAsset | null;
     halfBubble?: MarketAsset | null;
     quarter?: MarketAsset | null;

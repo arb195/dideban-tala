@@ -18,6 +18,7 @@ export function normalizeMarketItem(item: RawMarketItem): MarketAsset {
     changePercent: finiteOrNull(item.change_pct),
     currency: item.currency,
     unit: item.unit,
+    unitSize: item.unit_size,
     timestamp: item.timestamp,
     timestampTehran: item.timestamp_tehran,
     timestampJalali: item.timestamp_jalali,

@@ -1,4 +1,3 @@
-import { clamp } from "@/lib/utils";
 import { Amount } from "@/components/ui/Amount";
 
 export function DailyRange({
@@ -16,20 +15,21 @@ export function DailyRange({
     high !== null &&
     Number.isFinite(price) &&
     Number.isFinite(low) &&
-    Number.isFinite(high);
+    Number.isFinite(high) &&
+    low > 0 && high >= low && price >= low && price <= high;
 
   const position = available
     ? high === low
       ? 50
-      : clamp(((price - low) / (high - low)) * 100, 0, 100)
+      : ((price - low) / (high - low)) * 100
     : null;
 
   return (
     <section className="surface p-4 sm:p-5" aria-labelledby="daily-range-title">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 id="daily-range-title" className="text-sm font-bold">جایگاه قیمت در بازه امروز</h2>
-          <p className="mt-1 text-[11px] text-[var(--muted)]">بر پایه کمینه، قیمت فعلی و بیشینه همان روز</p>
+          <h2 id="daily-range-title" className="text-sm font-bold">جایگاه قیمت در دامنه روز</h2>
+          <p className="mt-1 text-[11px] text-[var(--muted)]">بر پایه کمینه، قیمت و بیشینه آخرین روز گزارش‌شده</p>
         </div>
         <span className="numeric text-xs font-bold text-[var(--gold-soft)]">
           {position === null ? "—" : `${Math.round(position)}٪`}
