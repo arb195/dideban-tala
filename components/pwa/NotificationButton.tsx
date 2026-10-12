@@ -90,6 +90,13 @@ export function NotificationButton() {
   const [status, setStatus] = useState<Status>("loading");
   const [message, setMessage] = useState<string | null>(null);
 
+  // Status messages float under the icon, so they dismiss themselves.
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -328,49 +335,30 @@ export function NotificationButton() {
           ? "برای غیرفعال‌سازی اعلان‌ها کلیک کنید."
           : undefined;
 
+  const tip = hint ?? LABELS[status];
+
   return (
-    <div className="flex flex-col items-start gap-1 sm:items-end">
+    <div className="relative">
       <button
         type="button"
-        onClick={
-          status === "on"
-            ? disable
-            : enable
-        }
+        onClick={status === "on" ? disable : enable}
         disabled={disabled}
-        title={hint}
-        aria-pressed={
-          status === "on"
-        }
-        aria-busy={
-          status === "busy" ||
-          status === "loading"
-        }
-        className={cn(
-          "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-bold transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60",
-          status === "on"
-            ? "border-[var(--gold)]/40 bg-[var(--gold)]/10 text-[var(--gold-soft)] hover:bg-[var(--gold)]/15"
-            : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]"
-        )}
+        data-tip={tip}
+        aria-label={tip}
+        aria-pressed={status === "on"}
+        aria-busy={status === "busy" || status === "loading"}
+        className={cn("icon-btn", status === "on" && "icon-btn-active")}
       >
         <Icon
-          className={cn(
-            "size-3.5",
-            (status === "busy" ||
-              status === "loading") &&
-              "animate-spin"
-          )}
+          className={cn("size-[18px]", (status === "busy" || status === "loading") && "animate-spin")}
+          strokeWidth={1.9}
           aria-hidden="true"
         />
-
-        {LABELS[status]}
+        {status === "on" ? <span className="icon-btn-dot" aria-hidden="true" /> : null}
       </button>
 
       {message ? (
-        <p
-          role="status"
-          className="max-w-64 text-[11.5px] leading-5 text-[var(--muted)]"
-        >
+        <p role="status" className="toolbar-note">
           {message}
         </p>
       ) : null}

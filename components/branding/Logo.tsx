@@ -7,7 +7,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       <div
         className={cn(
           "relative shrink-0 overflow-hidden rounded-xl border border-[var(--border)] bg-black",
-          compact ? "size-12" : "size-14 sm:size-16"
+          compact ? "size-11" : "size-11 sm:size-12"
         )}
       >
         <Image

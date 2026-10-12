@@ -1,4 +1,3 @@
-import { Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function getFreshness(generatedAt: string, hasStaleData: boolean) {
@@ -10,6 +9,13 @@ function getFreshness(generatedAt: string, hasStaleData: boolean) {
   return { label: "داده قدیمی", tone: "bad" as const };
 }
 
+/** "1405/07/20 14:00:01" → "14:00" */
+function shortTime(jalali: string) {
+  const time = jalali.trim().split(/\s+/)[1];
+  return time ? time.split(":").slice(0, 2).join(":") : jalali;
+}
+
+/** Compact freshness pill: coloured dot + state + time; full date on hover. */
 export function UpdateStatus({
   generatedAt,
   generatedAtJalali,
@@ -20,25 +26,13 @@ export function UpdateStatus({
   hasStaleData: boolean;
 }) {
   const state = getFreshness(generatedAt, hasStaleData);
+  const full = `${state.label} · آخرین بروزرسانی ${generatedAtJalali || "—"}`;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-[var(--muted)]">
-      <span className="inline-flex items-center gap-1.5">
-        <Clock className="size-3.5" aria-hidden="true" />
-        آخرین بروزرسانی:
-        <span className="numeric text-[var(--text)]">{generatedAtJalali || "—"}</span>
-      </span>
-      <span
-        className={cn(
-          "inline-flex items-center gap-1.5",
-          state.tone === "good" && "text-[var(--positive)]",
-          state.tone === "warn" && "text-[var(--warning)]",
-          state.tone === "bad" && "text-[var(--negative)]"
-        )}
-      >
-        <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-        {state.label}
-      </span>
-    </div>
+    <span className={cn("status-pill", `status-pill-${state.tone}`)} data-tip={full} tabIndex={0} aria-label={full}>
+      <span className="status-pill-dot" aria-hidden="true" />
+      <span className="status-pill-label">{state.label.replace("داده ", "")}</span>
+      <span className="numeric status-pill-time">{generatedAtJalali ? shortTime(generatedAtJalali) : "—"}</span>
+    </span>
   );
 }

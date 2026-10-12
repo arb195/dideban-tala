@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Check, ChevronDown, Laptop, Moon, Sun } from "lucide-react";
+import { Check, Laptop, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/theme/ThemeProvider";
 
 const OPTIONS = [
@@ -40,13 +40,11 @@ export function ThemeSwitch() {
   return (
     <details className="theme-selector" ref={menuRef}>
       <summary
-        className="market-action-button theme-trigger"
-        aria-label={`تنظیم حالت نمایش، حالت فعلی: ${activeLabel}`}
-        title={`ظاهر سایت: ${activeLabel}`}
+        className="icon-btn theme-trigger"
+        aria-label={`ظاهر سایت، حالت فعلی: ${activeLabel}`}
+        data-tip={`ظاهر سایت: ${activeLabel}`}
       >
-        <ActiveIcon size={17} strokeWidth={1.9} aria-hidden="true" />
-        <span className="theme-trigger-label">{activeLabel}</span>
-        <ChevronDown size={13} className="theme-chevron" aria-hidden="true" />
+        <ActiveIcon size={18} strokeWidth={1.9} aria-hidden="true" />
       </summary>
       <div className="theme-menu" role="group" aria-label="انتخاب حالت نمایش">
         <p className="theme-menu-heading">ظاهر سایت</p>

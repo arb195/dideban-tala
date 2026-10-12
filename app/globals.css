@@ -607,3 +607,112 @@ details[open] > summary + * { animation: rise-in 260ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .verdict-icon { animation: none !important; } .logo-link:hover img { transform: none; } }
 .market-shell .grid > * { min-width: 0; }
 .coin-table-wrap:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; border-radius: 8px; }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Header v2 — calmer masthead: logo · freshness pill · one icon toolbar.
+   Labels live in tooltips (hover / keyboard focus), not in the bar.
+   ─────────────────────────────────────────────────────────────────────────── */
+.market-header { border-bottom: 0; }
+.market-masthead { padding: .35rem 0 1rem; }
+.market-masthead .logo-link p:first-child { font-size: 17px; }
+.header-tools { display: flex; align-items: center; gap: .6rem; }
+
+/* Icon toolbar: one capsule instead of four bordered buttons. */
+.toolbar { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--border-soft); border-radius: 14px; background: var(--surface); box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent) inset; }
+.icon-btn {
+  position: relative; display: grid; place-items: center; width: 38px; height: 38px; padding: 0;
+  border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; list-style: none;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.icon-btn::-webkit-details-marker { display: none; }
+.icon-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.icon-btn:active:not(:disabled) { transform: scale(.92); }
+.icon-btn:disabled { cursor: not-allowed; opacity: .55; }
+.icon-btn:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 1px; }
+.icon-btn svg { transition: transform var(--dur) var(--ease-out); }
+.icon-btn:hover:not(:disabled) svg { transform: rotate(-12deg); }
+.icon-btn-active { color: var(--gold-soft); background: color-mix(in srgb, var(--gold) 10%, transparent); }
+.icon-btn-done { color: var(--positive); }
+.icon-btn-done svg { animation: pop-in 320ms var(--ease-out); }
+.icon-btn-dot { position: absolute; top: 8px; left: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--surface); }
+.theme-selector[open] .theme-trigger { background: var(--surface-2); color: var(--gold-soft); border: 0; }
+
+/* Tooltip: appears below the control after a short intent delay. */
+[data-tip] { position: relative; }
+[data-tip]::after {
+  content: attr(data-tip); position: absolute; top: calc(100% + 9px); left: 50%; z-index: 60;
+  padding: .4rem .65rem; border-radius: 8px; background: var(--text); color: var(--bg);
+  font-size: 12px; font-weight: 700; line-height: 1.6; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 8px 20px -10px rgba(0,0,0,.6);
+  opacity: 0; transform: translate(-50%, -3px); transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+@media (hover: hover) {
+  [data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 220ms; }
+}
+[data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+.theme-selector[open] [data-tip]::after { display: none; }
+/* Keep the last tooltip inside the viewport (toolbar sits at the left edge in RTL). */
+.toolbar > :last-child [data-tip]::after, .toolbar > [data-tip]:last-child::after { left: 0; right: auto; transform: translate(0, -3px); }
+@media (hover: hover) { .toolbar > :last-child [data-tip]:hover::after, .toolbar > [data-tip]:last-child:hover::after { transform: none; } }
+.toolbar > :last-child [data-tip]:focus-visible::after, .toolbar > [data-tip]:last-child:focus-visible::after { transform: none; }
+.toolbar-note { position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; width: max-content; max-width: 240px; margin: 0; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-lift); font-size: 12px; line-height: 1.8; animation: drop-in 200ms var(--ease-out); }
+
+/* Freshness pill. */
+.status-pill { display: inline-flex; align-items: center; gap: .45rem; height: 34px; padding: 0 .75rem; border: 1px solid var(--border-soft); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: default; outline: none; }
+.status-pill:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.status-pill-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status-pill-good { color: var(--positive); }
+.status-pill-good .status-pill-dot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid currentColor; animation: live-ring 2.4s var(--ease-out) infinite; }
+.status-pill-warn { color: var(--warning); }
+.status-pill-bad { color: var(--negative); }
+.status-pill-time { color: var(--text); font-weight: 700; padding-inline-start: .45rem; border-inline-start: 1px solid var(--border-soft); }
+.status-pill[data-tip]::after { white-space: nowrap; }
+
+/* Nav row: lighter rule, no full-width hairline above. */
+.market-masthead { border-bottom: 1px solid var(--border-soft); }
+.market-navigation { gap: .35rem; }
+.market-nav-link { padding-inline: .85rem; font-size: 13px; }
+.market-nav-link:hover { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+.market-nav-link::after { right: .85rem; left: .85rem; }
+
+/* Quote strip: label / price / change, unit stated once. */
+.market-tape { gap: 1rem; padding: .55rem 0; }
+.market-tape-items { display: flex; flex: 1; gap: .75rem; overflow-x: auto; scrollbar-width: none; }
+.market-tape-items::-webkit-scrollbar { display: none; }
+.market-tape-item { flex: none; display: inline-flex; align-items: baseline; gap: .55rem; padding: .35rem .75rem; border: 1px solid transparent; border-right: 1px solid transparent; border-radius: 10px; color: var(--muted); font-size: 12.5px; }
+.market-tape-item:hover { background: var(--surface); border-color: var(--border-soft); color: var(--text); }
+.market-tape-name { position: relative; }
+.market-tape-warn { display: inline-block; width: 5px; height: 5px; margin-inline-start: .3rem; vertical-align: middle; border-radius: 50%; background: var(--warning); }
+.market-tape-price { color: var(--text); font-size: 13px; font-weight: 800; }
+.market-tape-change { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.market-tape-change.is-up { color: var(--positive); }
+.market-tape-change.is-down { color: var(--negative); }
+.market-tape-unit { display: inline-flex; flex: none; align-items: center; gap: .5rem; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .market-tape { flex-direction: row; align-items: center; }
+  .market-tape-items { width: auto; }
+}
+@media (max-width: 639px) {
+  .market-masthead { padding: .25rem 0 .75rem; }
+  .header-tools { gap: .4rem; }
+  .icon-btn { width: 36px; height: 36px; }
+  .status-pill { height: 32px; padding: 0 .6rem; }
+  .status-pill-label { display: none; }
+  .status-pill-time { padding-inline-start: 0; border-inline-start: 0; }
+  .market-tape { padding: .45rem 0; gap: .5rem; }
+  .market-tape-item { background: var(--surface); border-color: var(--border-soft); padding: .3rem .6rem; font-size: 11.5px; }
+  .market-tape-unit { display: none; }
+}
+@media (max-width: 400px) {
+  .market-masthead .logo-link p:last-child { display: none; }
+}
+@media (max-width: 370px) {
+  .market-masthead { flex-wrap: nowrap; }
+  .market-header-actions { width: auto; }
+  .status-pill { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-pill-good .status-pill-dot::after { display: none; }
+  .icon-btn:hover svg { transform: none; }
+}

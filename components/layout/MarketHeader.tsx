@@ -27,21 +27,20 @@ function useRefreshFeedback(fetching: boolean, failed: boolean) {
 
 export function MarketHeader({ data, fetching, failed = false, onRefresh }: { data: MarketSnapshot; fetching: boolean; failed?: boolean; onRefresh: () => void }) {
   const done = useRefreshFeedback(fetching, failed);
+  const refreshLabel = fetching ? "در حال دریافت…" : done ? "به‌روز شد" : "بروزرسانی قیمت‌ها";
   return <header className="market-header">
     <div className="market-masthead">
       <Link href="/" aria-label="دیدبان طلا، صفحه اصلی" className="logo-link rounded-2xl"><Logo /></Link>
-      <div className="market-header-actions">
-        <div className="hidden sm:block"><UpdateStatus generatedAt={data.generatedAt} generatedAtJalali={data.generatedAtJalali} hasStaleData={data.health.hasStaleData} /></div>
-        <ThemeSwitch />
-        <NotificationButton />
-        <button type="button" onClick={onRefresh} disabled={fetching} className={cn("market-action-button", done && "refresh-done")} aria-label="بروزرسانی داده بازار" title="دریافت تازه‌ترین قیمت‌ها">
-          {done ? <Check className="size-4" aria-hidden="true" /> : <RefreshCw className={cn("size-4", fetching && "animate-spin")} aria-hidden="true" />}
-          <span className="hidden sm:inline" aria-live="polite">{fetching ? "در حال دریافت…" : done ? "به‌روز شد" : "بروزرسانی"}</span>
-        </button>
+      <div className="header-tools">
+        <UpdateStatus generatedAt={data.generatedAt} generatedAtJalali={data.generatedAtJalali} hasStaleData={data.health.hasStaleData} />
+        <div className="toolbar" role="toolbar" aria-label="ابزارهای سایت">
+          <button type="button" onClick={onRefresh} disabled={fetching} className={cn("icon-btn", done && "icon-btn-done")} data-tip={refreshLabel} aria-label={refreshLabel}>
+            {done ? <Check className="size-[18px]" strokeWidth={2.2} aria-hidden="true" /> : <RefreshCw className={cn("size-[18px]", fetching && "animate-spin")} strokeWidth={1.9} aria-hidden="true" />}
+          </button>
+          <NotificationButton />
+          <ThemeSwitch />
+        </div>
       </div>
-    </div>
-    <div className="block border-t border-[var(--border-soft)] py-2 text-[12.5px] text-[var(--muted)] sm:hidden">
-      <UpdateStatus generatedAt={data.generatedAt} generatedAtJalali={data.generatedAtJalali} hasStaleData={data.health.hasStaleData} />
     </div>
   </header>;
 }
