@@ -22,7 +22,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       {!compact ? (
         <div>
           <p className="text-base font-black tracking-tight sm:text-lg">دیدبان طلا</p>
-          <p className="mt-0.5 text-[11px] text-[var(--muted)]">رصد بازار و تحلیل فرصت</p>
+          <p className="mt-0.5 text-[12.5px] text-[var(--muted)]">رصد بازار و تحلیل فرصت</p>
         </div>
       ) : null}
     </div>

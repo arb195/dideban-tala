@@ -369,7 +369,7 @@ export function NotificationButton() {
       {message ? (
         <p
           role="status"
-          className="max-w-64 text-[10px] leading-5 text-[var(--muted)]"
+          className="max-w-64 text-[11.5px] leading-5 text-[var(--muted)]"
         >
           {message}
         </p>

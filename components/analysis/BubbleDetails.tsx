@@ -15,7 +15,7 @@ export function BubbleDetails({ analysis }: { analysis: BubbleAnalysis }) {
         جزئیات محاسبه حباب
         <ChevronDown className="size-4 transition group-open:rotate-180" aria-hidden="true" />
       </summary>
-      <div className="mt-4 space-y-2 text-[11px]">
+      <div className="mt-4 space-y-2 text-[12.5px]">
         <Row label="قیمت بازار" value={formatToman(analysis.marketPrice)} />
         <Row label="ارزش تئوریک" value={formatToman(analysis.theoreticalPrice)} />
         <Row label="اختلاف" value={formatSignedToman(analysis.amount)} />

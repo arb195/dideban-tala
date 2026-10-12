@@ -3,6 +3,13 @@ import { CirclePause, ShieldCheck, TrendingDown, TrendingUp, TriangleAlert, Chec
 import { ACTION_ZONES, getActionCopy, type MarketAction } from "@/lib/analysis/action";
 import type { OpportunityResult } from "@/lib/analysis/types";
 import { clamp, cn } from "@/lib/utils";
+import { Hint } from "@/components/ui/Hint";
+import { useAnimatedNumber } from "@/hooks/useAnimatedNumber";
+
+function AnimatedScore({ value }: { value: number | null }) {
+  const { display } = useAnimatedNumber(value, { countUpOnMount: true, mountFrom: 0, duration: 900 });
+  return <span className="numeric text-4xl font-black text-[var(--accent)]">{display === null ? "—" : Math.round(display)}</span>;
+}
 
 const ACTION_COLOR: Record<MarketAction, string> = {
   BUY: "var(--buy)",
@@ -44,14 +51,14 @@ export function ActionVerdict({ opportunity }: { opportunity: OpportunityResult 
         <div>
           <p className="text-xs font-semibold text-[var(--muted)]">پیشنهاد دیدبان برای همین لحظه</p>
           <div className="mt-3 flex items-center gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[var(--accent)] text-[var(--on-action)] shadow-[0_0_32px_-6px_var(--accent)] sm:size-16">
+            <span className="verdict-icon grid size-14 shrink-0 place-items-center rounded-2xl bg-[var(--accent)] text-[var(--on-action)] shadow-[0_10px_28px_-12px_var(--accent)] sm:size-16">
               <Icon className="size-7 sm:size-8" strokeWidth={2.4} aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <h2 id="verdict-title" className="text-2xl font-black leading-tight text-[var(--accent)] sm:text-4xl">
                 {copy.title}
               </h2>
-              <span className="mt-2 inline-flex items-center rounded-md border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-2 py-0.5 text-[11px] font-bold text-[var(--accent)]">
+              <span className="mt-2 inline-flex items-center rounded-md border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-2 py-0.5 text-[12.5px] font-bold text-[var(--accent)]">
                 {copy.tag}
               </span>
             </div>
@@ -80,13 +87,13 @@ export function ActionVerdict({ opportunity }: { opportunity: OpportunityResult 
         <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg)]/60 p-4 sm:p-5">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] text-[var(--muted)]">امتیاز فرصت</p>
+              <p className="flex items-center gap-1 text-[12.5px] text-[var(--muted)]">امتیاز فرصت<Hint text="عددی بین ۰ تا ۱۰۰ که از حباب آبشده (۷۵٪) و حرکت روزانه طلا، دلار و اونس (۲۵٪) ساخته می‌شود. بالاتر یعنی شرایط خرید مساعدتر." /></p>
               <p className="mt-1 flex items-baseline gap-1.5">
-                <span className="numeric text-4xl font-black text-[var(--accent)]">{displayScore ?? "—"}</span>
+                <AnimatedScore value={displayScore} />
                 <span className="numeric text-xs text-[var(--muted)]">/ 100</span>
               </p>
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-[var(--muted)]" aria-label={`اطمینان داده ${confidence} درصد`}>
+            <div className="flex items-center gap-1.5 text-[12.5px] text-[var(--muted)]" aria-label={`اطمینان داده ${confidence} درصد`}>
               <ShieldCheck className="size-3.5 text-[var(--gold)]" aria-hidden="true" />
               اطمینان داده
               <strong className="numeric text-[var(--text)]">{confidence}٪</strong>
@@ -106,7 +113,7 @@ export function ActionVerdict({ opportunity }: { opportunity: OpportunityResult 
                 <span
                   key={zone.action}
                   className={cn(
-                    "h-full rounded-full transition-opacity",
+                    "bar-grow h-full rounded-full transition-opacity duration-300",
                     zone.action === copy.action ? "opacity-100" : "opacity-30"
                   )}
                   style={{ width: `${zone.width}%`, background: ACTION_COLOR[zone.action] }}
@@ -115,14 +122,14 @@ export function ActionVerdict({ opportunity }: { opportunity: OpportunityResult 
             </div>
             {score !== null ? (
               <span
-                className="absolute top-1/2 size-5 -translate-y-1/2 rounded-full border-[3px] border-[var(--bg)] bg-[var(--text)] shadow-[0_0_0_2px_var(--accent)] transition-[inset-inline-start] duration-500"
+                className="marker-pop marker-glide absolute top-1/2 -mt-2.5 size-5 rounded-full border-[3px] border-[var(--bg)] bg-[var(--text)] shadow-[0_0_0_2px_var(--accent),0_4px_10px_rgba(0,0,0,.35)]"
                 style={{ insetInlineStart: `calc(${clamp(score, 0, 100)}% - 10px)` }}
                 aria-hidden="true"
               />
             ) : null}
           </div>
 
-          <div className="mt-3 flex gap-1 text-[11px]">
+          <div className="mt-3 flex gap-1 text-[12.5px]">
             {ZONES.map((zone) => {
               const active = zone.action === copy.action;
               return (
@@ -137,7 +144,7 @@ export function ActionVerdict({ opportunity }: { opportunity: OpportunityResult 
             })}
           </div>
 
-          <p className="mt-5 border-t border-[var(--border-soft)] pt-3 text-[10px] leading-5 text-[var(--muted)]">
+          <p className="mt-5 border-t border-[var(--border-soft)] pt-3 text-[11.5px] leading-5 text-[var(--muted)]">
             این پیشنهاد بر اساس حباب آبشده و حرکت روزانه بازار محاسبه می‌شود و توصیه قطعی معاملاتی نیست.
           </p>
         </div>

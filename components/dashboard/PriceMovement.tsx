@@ -30,7 +30,7 @@ export function PriceMovement({
       <Icon className="size-3.5" aria-hidden="true" />
       <span>{label}</span>
       <span className="numeric">{formatSignedPercent(percent)}</span>
-      {showAmount ? <Amount value={change} signed className="text-[11px] opacity-80" unitClassName="text-current" /> : null}
+      {showAmount ? <Amount value={change} signed className="text-[12.5px] opacity-80" unitClassName="text-current" /> : null}
     </div>
   );
 }

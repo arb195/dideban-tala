@@ -34,12 +34,12 @@ export function OpportunityCard({ opportunity }: { opportunity: OpportunityResul
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <ConfidenceIndicator confidence={opportunity?.confidence ?? 0} />
-          <span className="text-[10px] text-[var(--muted)]">مدل تحلیل: snapshot-v1</span>
+          <span className="text-[11.5px] text-[var(--muted)]">مدل تحلیل: snapshot-v1</span>
         </div>
 
         {opportunity ? <SignalReasons reasons={opportunity.reasons} warnings={opportunity.warnings} /> : null}
 
-        <p className="mt-5 rounded-xl border border-[var(--border-soft)] bg-[var(--surface-2)]/70 p-3 text-[10px] leading-6 text-[var(--muted)]">
+        <p className="mt-5 rounded-xl border border-[var(--border-soft)] bg-[var(--surface-2)]/70 p-3 text-[11.5px] leading-6 text-[var(--muted)]">
           این امتیاز یک شاخص تحلیلی است، نه توصیه قطعی معاملاتی.
         </p>
       </div>

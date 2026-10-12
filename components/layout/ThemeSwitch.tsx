@@ -45,7 +45,7 @@ export function ThemeSwitch() {
         title={`ظاهر سایت: ${activeLabel}`}
       >
         <ActiveIcon size={17} strokeWidth={1.9} aria-hidden="true" />
-        {/* <span className="theme-trigger-label">{activeLabel}</span> */}
+        <span className="theme-trigger-label">{activeLabel}</span>
         <ChevronDown size={13} className="theme-chevron" aria-hidden="true" />
       </summary>
       <div className="theme-menu" role="group" aria-label="انتخاب حالت نمایش">

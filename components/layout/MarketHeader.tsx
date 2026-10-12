@@ -1,37 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Menu, RefreshCw, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, RefreshCw } from "lucide-react";
 import { Logo } from "@/components/branding/Logo";
-import { MarketNavigation } from "@/components/layout/MarketNavigation";
 import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
 import { UpdateStatus } from "@/components/dashboard/UpdateStatus";
 import { NotificationButton } from "@/components/pwa/NotificationButton";
 import { cn } from "@/lib/utils";
 import type { MarketSnapshot } from "@/lib/market/types";
 
-export function MarketHeader({ data, fetching, onRefresh }: {data: MarketSnapshot;fetching: boolean;onRefresh: () => void}) {
-  const [open, setOpen] = useState(false);
+/** Acknowledges a finished manual refresh for a moment, then returns to idle. */
+function useRefreshFeedback(fetching: boolean, failed: boolean) {
+  const [done, setDone] = useState(false);
+  const wasFetching = useRef(fetching);
+  useEffect(() => {
+    const finished = wasFetching.current && !fetching;
+    wasFetching.current = fetching;
+    if (!finished || failed) return;
+    const show = window.setTimeout(() => setDone(true), 0);
+    const hide = window.setTimeout(() => setDone(false), 1800);
+    return () => { window.clearTimeout(show); window.clearTimeout(hide); };
+  }, [fetching, failed]);
+  return done;
+}
+
+export function MarketHeader({ data, fetching, failed = false, onRefresh }: { data: MarketSnapshot; fetching: boolean; failed?: boolean; onRefresh: () => void }) {
+  const done = useRefreshFeedback(fetching, failed);
   return <header className="market-header">
     <div className="market-masthead">
-      <Link href="/" aria-label="دیدبان طلا، صفحه اصلی"><Logo /></Link>
+      <Link href="/" aria-label="دیدبان طلا، صفحه اصلی" className="logo-link rounded-2xl"><Logo /></Link>
       <div className="market-header-actions">
         <div className="hidden sm:block"><UpdateStatus generatedAt={data.generatedAt} generatedAtJalali={data.generatedAtJalali} hasStaleData={data.health.hasStaleData} /></div>
         <ThemeSwitch />
         <NotificationButton />
-        <button type="button" onClick={onRefresh} disabled={fetching} className="market-action-button" aria-label="بروزرسانی داده بازار">
-          <RefreshCw className={cn("size-4", fetching && "animate-spin")} aria-hidden="true" />
-          <span className="hidden sm:inline">{fetching ? "در حال دریافت" : "بروزرسانی"}</span>
-        </button>
-        <button type="button" className="market-action-button market-mobile-toggle" aria-label={open ? "بستن منو" : "باز کردن منو"} aria-expanded={open} aria-controls="mobile-market-nav" onClick={() => setOpen(!open)}>
-          {open ? <X size={18} /> : <Menu size={18} />}
+        <button type="button" onClick={onRefresh} disabled={fetching} className={cn("market-action-button", done && "refresh-done")} aria-label="بروزرسانی داده بازار" title="دریافت تازه‌ترین قیمت‌ها">
+          {done ? <Check className="size-4" aria-hidden="true" /> : <RefreshCw className={cn("size-4", fetching && "animate-spin")} aria-hidden="true" />}
+          <span className="hidden sm:inline" aria-live="polite">{fetching ? "در حال دریافت…" : done ? "به‌روز شد" : "بروزرسانی"}</span>
         </button>
       </div>
     </div>
-    <div className="market-desktop-nav"><MarketNavigation /></div>
-    {open && <div id="mobile-market-nav" className="market-mobile-nav"><MarketNavigation onNavigate={() => setOpen(false)} /></div>}
-    <div className="block border-t border-[var(--border-soft)] py-2 text-[11px] text-[var(--muted)] sm:hidden">
+    <div className="block border-t border-[var(--border-soft)] py-2 text-[12.5px] text-[var(--muted)] sm:hidden">
       <UpdateStatus generatedAt={data.generatedAt} generatedAtJalali={data.generatedAtJalali} hasStaleData={data.health.hasStaleData} />
     </div>
   </header>;

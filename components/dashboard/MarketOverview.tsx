@@ -32,12 +32,12 @@ export function MarketOverview({
           <div key={label} className="grid grid-cols-[1fr_auto] gap-3 py-3 text-xs sm:grid-cols-[1fr_auto_auto] sm:items-center">
             <div>
               <p className="font-semibold">{label}</p>
-              <p className="mt-1 text-[10px] text-[var(--muted)] sm:hidden">
+              <p className="mt-1 text-[11.5px] text-[var(--muted)] sm:hidden">
                 {formatMarketTime(asset?.timestampJalali, asset?.timestamp)}
               </p>
             </div>
             <Amount value={asset?.price} className="font-bold" />
-            <span className="numeric hidden text-[10px] text-[var(--muted)] sm:inline">
+            <span className="numeric hidden text-[11.5px] text-[var(--muted)] sm:inline">
               {formatMarketTime(asset?.timestampJalali, asset?.timestamp)}
             </span>
           </div>

@@ -22,7 +22,7 @@ export function UpdateStatus({
   const state = getFreshness(generatedAt, hasStaleData);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--muted)]">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-[var(--muted)]">
       <span className="inline-flex items-center gap-1.5">
         <Clock className="size-3.5" aria-hidden="true" />
         آخرین بروزرسانی:
