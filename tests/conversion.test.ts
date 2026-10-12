@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertMarketAmount, parsePersianAmount, quoteInToman } from "@/lib/conversion/catalog";
+import { convertMarketAmount, formatAmountInput, parsePersianAmount, quoteInToman } from "@/lib/conversion/catalog";
 import type { MarketAsset, MarketSnapshot } from "@/lib/market/types";
 const date = "2026-10-11T18:00:00.000Z";
 const asset = (price: number, currency = "IRT", extra: Partial<MarketAsset> = {}): MarketAsset => ({
@@ -33,5 +33,16 @@ describe("market conversion", () => {
     expect(parsePersianAmount("۱۲٬۳۴۵٫۷۵")).toBe(12345.75);
     expect(parsePersianAmount("١,٢٥٠.۵")).toBe(1250.5);
     expect(parsePersianAmount("1e5")).toBeNull();
+  });
+
+  it("groups typed amounts by thousands and stays parseable", () => {
+    expect(formatAmountInput("10000000")).toBe("10,000,000");
+    expect(formatAmountInput("۱۲۳۴۵۶۷٫۵")).toBe("1,234,567.5");
+    expect(formatAmountInput("1,2345")).toBe("12,345");
+    expect(formatAmountInput("0012")).toBe("12");
+    expect(formatAmountInput(".5")).toBe("0.5");
+    expect(formatAmountInput("12.3.4")).toBe("12.34");
+    expect(formatAmountInput("abc")).toBe("");
+    expect(parsePersianAmount(formatAmountInput("98765432.25"))).toBe(98765432.25);
   });
 });

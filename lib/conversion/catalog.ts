@@ -117,6 +117,25 @@ export function convertMarketAmount(snapshot: MarketSnapshot, amount: number, fr
   return { value, rate, reason: null, indicative: true };
 }
 
+/**
+ * Formats what the user is typing in an amount field: Persian/Arabic digits become
+ * Latin, stray characters are dropped and the integer part is grouped by thousands
+ * ("1234567.5" → "1,234,567.5"). The result stays parseable by parsePersianAmount.
+ */
+export function formatAmountInput(raw: string): string {
+  const cleaned = raw
+    .replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 1776))
+    .replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 1632))
+    .replace(/٫/g, ".")
+    .replace(/[^\d.]/g, "");
+  const dot = cleaned.indexOf(".");
+  const intRaw = dot === -1 ? cleaned : cleaned.slice(0, dot);
+  const frac = dot === -1 ? "" : cleaned.slice(dot + 1).replace(/\./g, "");
+  const intPart = intRaw.replace(/^0+(?=\d)/, "") || (dot !== -1 ? "0" : "");
+  const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return dot === -1 ? grouped : `${grouped}.${frac}`;
+}
+
 export function parsePersianAmount(raw: string): number | null {
   const normalized = raw.trim()
     .replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 1776))
