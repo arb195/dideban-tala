@@ -1,7 +1,7 @@
 // Registered as /sw.js?mode=dev during development: push only, no caching
 // (dev asset URLs are not content-hashed, so caching them serves stale files).
 const DEV_MODE = new URL(self.location.href).searchParams.get("mode") === "dev";
-const STATIC_CACHE = "didban-static-v5";
+const STATIC_CACHE = "didban-static-v6";
 const DATA_CACHE = "didban-data-v3";
 // Saved on the first visit, so the main pages open offline even if they were never opened before.
 const PAGES = ["/", "/gold", "/melted", "/ounce", "/currencies/usd", "/currencies/eur", "/coins", "/convert", "/offline"];

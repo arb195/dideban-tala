@@ -477,7 +477,7 @@ body { line-height: 1.75; }
 .jump-chip:hover { color: var(--text); border-color: color-mix(in srgb, var(--gold) 40%, var(--border)); background: var(--surface-2); }
 
 /* ── Sticky header: masthead scrolls away, nav + tape stay reachable. */
-.market-sticky { position: sticky; top: 0; z-index: 30; margin-inline: -1rem; padding-inline: 1rem; background: var(--header-glass); backdrop-filter: saturate(140%) blur(14px); -webkit-backdrop-filter: saturate(140%) blur(14px); }
+.market-sticky { position: sticky; top: 0; z-index: 30; margin-inline: -1rem; padding-inline: 1rem; background: var(--header-glass); -webkit-backdrop-filter: saturate(140%) blur(14px); backdrop-filter: saturate(140%) blur(14px); }
 @media (min-width: 640px) { .market-sticky { margin-inline: -1.5rem; padding-inline: 1.5rem; } }
 @media (min-width: 1024px) { .market-sticky { margin-inline: -2rem; padding-inline: 2rem; } }
 .market-sticky[data-scrolled="true"] { box-shadow: 0 10px 24px -22px rgba(0,0,0,.9); }
@@ -520,7 +520,7 @@ body { line-height: 1.75; }
     position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: .35rem .4rem calc(.35rem + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--surface) 88%, transparent);
-    backdrop-filter: saturate(150%) blur(16px); -webkit-backdrop-filter: saturate(150%) blur(16px);
+    -webkit-backdrop-filter: saturate(150%) blur(16px); backdrop-filter: saturate(150%) blur(16px);
     border-top: 1px solid var(--border-soft);
   }
   .bottom-nav a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; border-radius: 12px; color: var(--muted); font-size: 11px; font-weight: 700; text-decoration: none; transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }

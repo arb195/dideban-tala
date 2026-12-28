@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { TileArt } from "@/components/tiles/TileArt";
+import { Medallion, TileArt } from "@/components/tiles/TileArt";
 import { Amount } from "@/components/ui/Amount";
 import { dailyPricePosition } from "@/lib/analysis/market-insights";
 import { getConversionAsset, type ConversionId } from "@/lib/conversion/catalog";
@@ -68,7 +68,7 @@ export function PriceTile({
       className={`tile tile-${size} glaze-${visual.glaze}`}
       style={area ? { gridArea: area } : undefined}
     >
-      <TileArt visual={visual} />
+      {size === "strip" ? <Medallion visual={visual} /> : <TileArt visual={visual} />}
       <span className="tile-head">
         <span className="tile-name">{visual.name}</span>
         {size === "strip" ? null : <span className="tile-per">{visual.per}</span>}

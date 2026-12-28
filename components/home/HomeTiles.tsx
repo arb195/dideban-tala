@@ -132,8 +132,13 @@ function CalculatorTile({ snapshot }: { snapshot: MarketSnapshot }) {
   );
 }
 
-const SMALL_CURRENCIES: ConversionId[] = ["AED", "GBP", "TRY", "CAD", "CHF", "CNY"];
+const GROUPS: { title: string; name: string; ids: ConversionId[] }[] = [
+  { title: "ارزهای دیگر", name: "money", ids: ["AED", "GBP", "TRY", "CAD", "CHF", "CNY"] },
+  { title: "سکه‌های دیگر", name: "coins", ids: ["BAHAR", "HALF", "QUARTER", "GERAMI"] },
+  { title: "رمزارزها", name: "crypto", ids: ["BTC", "ETH", "USDT"] }
+];
 
+/** The prices people check first form the wall; the rest follow by kind, under their own title. */
 export function HomeTiles({ snapshot }: { snapshot: MarketSnapshot }) {
   return (
     <>
@@ -146,18 +151,15 @@ export function HomeTiles({ snapshot }: { snapshot: MarketSnapshot }) {
         <VerdictTile snapshot={snapshot} />
         <MeltedTile snapshot={snapshot} />
         <CalculatorTile snapshot={snapshot} />
-        <PriceTile id="HALF" snapshot={snapshot} area="half" />
-        <PriceTile id="QUARTER" snapshot={snapshot} area="quarter" />
-        <PriceTile id="BAHAR" snapshot={snapshot} area="bahar" />
-        <PriceTile id="USDT" snapshot={snapshot} area="usdt" />
-        <PriceTile id="BTC" snapshot={snapshot} area="btc" />
-        <PriceTile id="ETH" snapshot={snapshot} area="eth" />
       </div>
-      <div className="wall-strip">
-        {SMALL_CURRENCIES.map((id) => (
-          <PriceTile key={id} id={id} snapshot={snapshot} size="strip" />
-        ))}
-      </div>
+      {GROUPS.map(({ title, name, ids }) => (
+        <section key={name} className="wall-group" aria-labelledby={`group-${name}`}>
+          <h2 id={`group-${name}`}>{title}</h2>
+          <div className={`wall-row wall-row-${name}`}>
+            {ids.map((id) => <PriceTile key={id} id={id} snapshot={snapshot} />)}
+          </div>
+        </section>
+      ))}
     </>
   );
 }
