@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-iransansx), Tahoma, "Segoe UI", "Noto Sans Arabic", "Noto Sans", sans-serif;
+  --font-sans: var(--font-vazirmatn), Tahoma, "Segoe UI", "Noto Sans Arabic", "Noto Sans", sans-serif;
 }
 
 :root {

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Providers } from "@/app/providers";
 import { PwaRuntime } from "@/components/pwa/PwaRuntime";
-import { iranSansX } from "@/app/fonts";
+import { vazirmatn } from "@/app/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -49,7 +49,7 @@ const themeBootstrap = `
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="fa" dir="rtl" className={iranSansX.variable} suppressHydrationWarning>
+    <html lang="fa" dir="rtl" className={vazirmatn.variable} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
       <body>
         <Providers>

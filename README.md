@@ -65,3 +65,7 @@ npm run build
 ## Data source
 
 Prices come from [Iran Market Data](https://github.com/iran-market/iran-market.github.io), a free public JSON feed.
+
+## Font
+
+The interface uses [Vazirmatn](https://github.com/rastikerdar/vazirmatn), licensed under the [SIL Open Font License](app/fonts/Vazirmatn/OFL.txt).
