@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { Amount } from "@/components/ui/Amount";
 import { formatSignedPercent } from "@/lib/formatters";
+import { classifySnapshotAge } from "@/lib/market/freshness";
 import type { MarketAsset, MarketSnapshot } from "@/lib/market/types";
 import { cn } from "@/lib/utils";
 
 function isFresh(generatedAt: string, hasStale: boolean) {
-  const time = new Date(generatedAt).getTime();
-  return Number.isFinite(time) && !hasStale && Date.now() - time <= 45 * 60_000;
+  return !hasStale && classifySnapshotAge(generatedAt, Date.now()) === "fresh";
 }
 
 /** Four headline quotes. Unit (تومان) is stated once, not repeated per item. */
 export function MarketTape({ data }: { data: MarketSnapshot }) {
   const items: { label: string; href: string; asset: MarketAsset | null }[] = [
-    { label: "طلای ۱۸", href: "/", asset: data.gold18 },
+    { label: "طلای ۱۸", href: "/gold", asset: data.gold18 },
     { label: "دلار", href: "/currencies/usd", asset: data.usd },
     { label: "یورو", href: "/currencies/eur", asset: data.eur },
     { label: "سکه امامی", href: "/coins", asset: data.coins.emami ?? null }

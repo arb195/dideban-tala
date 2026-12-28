@@ -4,12 +4,16 @@ export function DailyRange({
   price,
   low,
   high,
-  title = "جایگاه قیمت در دامنه روز"
+  title = "جایگاه قیمت در دامنه روز",
+  unit,
+  decimals
 }: {
   price: number | null;
   low: number | null;
   high: number | null;
   title?: string;
+  unit?: string;
+  decimals?: number;
 }) {
   const available =
     price !== null &&
@@ -57,15 +61,15 @@ export function DailyRange({
         <div className="mt-3 grid grid-cols-3 gap-2 text-[12.5px] text-[var(--muted)]">
           <div>
             <span className="block">کمینه</span>
-            <Amount value={low} className="mt-1 flex flex-wrap gap-y-0 text-[var(--text)]" />
+            <Amount value={low} unit={unit} decimals={decimals} className="mt-1 flex flex-wrap gap-y-0 text-[var(--text)]" />
           </div>
           <div className="text-center">
             <span className="block">فعلی</span>
-            <Amount value={price} className="mt-1 flex flex-wrap justify-center gap-y-0 font-semibold text-[var(--gold-soft)]" />
+            <Amount value={price} unit={unit} decimals={decimals} className="mt-1 flex flex-wrap justify-center gap-y-0 font-semibold text-[var(--gold-soft)]" />
           </div>
           <div className="text-left">
             <span className="block">بیشینه</span>
-            <Amount value={high} className="mt-1 flex flex-wrap justify-end gap-y-0 text-[var(--text)]" />
+            <Amount value={high} unit={unit} decimals={decimals} className="mt-1 flex flex-wrap justify-end gap-y-0 text-[var(--text)]" />
           </div>
         </div>
       </div>

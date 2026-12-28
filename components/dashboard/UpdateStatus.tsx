@@ -1,11 +1,11 @@
+import { classifySnapshotAge } from "@/lib/market/freshness";
 import { cn } from "@/lib/utils";
 
 function getFreshness(generatedAt: string, hasStaleData: boolean) {
-  const time = new Date(generatedAt).getTime();
-  if (!Number.isFinite(time)) return { label: "زمان نامعتبر", tone: "muted" as const };
-  const minutes = Math.max(0, (Date.now() - time) / 60_000);
-  if (minutes <= 45 && !hasStaleData) return { label: "داده به‌روز", tone: "good" as const };
-  if (minutes <= 120) return { label: "داده با تأخیر", tone: "warn" as const };
+  const age = classifySnapshotAge(generatedAt, Date.now());
+  if (age === "unknown") return { label: "زمان نامعتبر", tone: "muted" as const };
+  if (age === "fresh" && !hasStaleData) return { label: "داده به‌روز", tone: "good" as const };
+  if (age !== "old") return { label: "داده با تأخیر", tone: "warn" as const };
   return { label: "داده قدیمی", tone: "bad" as const };
 }
 

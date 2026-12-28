@@ -13,7 +13,7 @@ export const CONVERSION_CATALOG = [
   { id: "CNY", label: "یوان چین", short: "یوان", ticker: "CNY", group: "money", unit: "یوان" },
   { id: "GOLD18", label: "طلای ۱۸ عیار", short: "طلای ۱۸ عیار", ticker: "18K", group: "gold", unit: "گرم" },
   { id: "GOLD24", label: "طلای ۲۴ عیار", short: "طلای ۲۴ عیار", ticker: "24K", group: "gold", unit: "گرم" },
-  { id: "OUNCE", label: "انس جهانی طلا", short: "انس طلا", ticker: "XAU", group: "gold", unit: "انس تروا" },
+  { id: "OUNCE", label: "اونس جهانی طلا", short: "اونس طلا", ticker: "XAU", group: "gold", unit: "اونس" },
   { id: "MESGHAL", label: "مثقال طلا", short: "مثقال طلا", ticker: "MES", group: "gold", unit: "مثقال" },
   { id: "EMAMI", label: "سکه امامی", short: "سکه امامی", ticker: "EMM", group: "coin", unit: "قطعه" },
   { id: "BAHAR", label: "سکه بهار آزادی", short: "سکه بهار", ticker: "BHR", group: "coin", unit: "قطعه" },
@@ -101,6 +101,28 @@ export function quoteInToman(snapshot: MarketSnapshot, id: ConversionId): QuoteR
   }
   if (!Number.isFinite(price) || price <= 0) return { priceInToman: null, timestamp: asset.timestamp, dependencies: [], reason: "خطای محاسبه نرخ این نماد." };
   return { priceInToman: price, timestamp: asset.timestamp, dependencies: asset.currency === "USD" ? ["USD"] : [], reason: null };
+}
+
+/** Enough digits to be exact for the unit (1 سوت = 0.001 گرم), without a noisy tail. */
+function maxDecimals(id: ConversionId, value: number) {
+  const { group } = getConversionOption(id);
+  if (id === "IRT") return value >= 100 ? 0 : 2;
+  if (id === "BTC" || id === "ETH") return 8;
+  if (group === "gold" || group === "coin") return value >= 0.01 ? 3 : 6;
+  return value >= 1 ? 2 : 6;
+}
+
+export function displayConversionNumber(value: number | null | undefined, id: ConversionId) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  const max = maxDecimals(id, value);
+  const format = (input: number) =>
+    new Intl.NumberFormat("en-US", { maximumFractionDigits: max }).format(input);
+  if (value > 0 && value < 10 ** -max) return `< ${format(10 ** -max)}`;
+  return format(value);
+}
+
+export function isConversionId(value: unknown): value is ConversionId {
+  return CONVERSION_CATALOG.some((item) => item.id === value);
 }
 
 export type ConversionResult = { value: number | null; rate: number | null; reason: string | null; indicative: boolean };

@@ -4,6 +4,8 @@ import { Providers } from "@/app/providers";
 import { PwaRuntime } from "@/components/pwa/PwaRuntime";
 import { vazirmatn } from "@/app/fonts";
 import "./globals.css";
+import "./tiles.css";
+import "./calculator.css";
 
 export const metadata: Metadata = {
   title: "دیدبان طلا | تحلیل طلا، ارز و سکه",
@@ -16,7 +18,8 @@ export const metadata: Metadata = {
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }
     ],
     apple: "/icons/icon-192.png"
-  }
+  },
+  appleWebApp: { capable: true, title: "دیدبان", statusBarStyle: "default" }
 };
 
 export const viewport: Viewport = {
@@ -47,10 +50,19 @@ const themeBootstrap = `
 })();
 `;
 
+// The browser may offer installation before React is ready, so keep that event for later.
+const installBootstrap = `
+window.addEventListener('beforeinstallprompt', function (event) {
+  event.preventDefault();
+  window.didbanInstallEvent = event;
+  window.dispatchEvent(new Event('didban:install-change'));
+});
+`;
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="fa" dir="rtl" className={vazirmatn.variable} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap + installBootstrap }} /></head>
       <body>
         <Providers>
           {children}

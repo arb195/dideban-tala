@@ -1,77 +1,247 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
-import { AlertTriangle, ArrowLeftRight, ArrowUpLeft, Check, Copy, Info } from "lucide-react";
-import { CONVERSION_CATALOG, CONVERSION_GROUP_NAMES, convertMarketAmount, formatAmountInput, getConversionOption, parsePersianAmount, quoteInToman, type ConversionGroup, type ConversionId } from "@/lib/conversion/catalog";
+import { useState } from "react";
+import { AlertTriangle, ArrowUpDown, Check, ChevronDown, Copy } from "lucide-react";
+import { AmountInput } from "@/components/converter/AmountInput";
+import { ASSET_GROUPS, AssetPicker } from "@/components/converter/AssetPicker";
+import { Medallion, TileArt } from "@/components/tiles/TileArt";
+import {
+  CONVERSION_CATALOG,
+  CONVERSION_GROUP_NAMES,
+  convertMarketAmount,
+  displayConversionNumber,
+  formatAmountInput,
+  getConversionOption,
+  parsePersianAmount,
+  quoteInToman,
+  type ConversionGroup,
+  type ConversionId
+} from "@/lib/conversion/catalog";
+import { formatMarketTime, tomanInWords } from "@/lib/formatters";
+import { ASSET_VISUALS } from "@/lib/market/asset-visuals";
 import type { MarketSnapshot } from "@/lib/market/types";
-import { formatMarketTime } from "@/lib/formatters";
 
-const groups: ConversionGroup[] = ["money", "gold", "coin", "crypto"];
-const presets: {label:string;from:ConversionId;to:ConversionId;amount:string}[] = [
-  {label:"۱۰ میلیون تومان به دلار",from:"IRT",to:"USD",amount:"10000000"},
-  {label:"یک گرم طلای ۱۸",from:"GOLD18",to:"IRT",amount:"1"},
-  {label:"یک یورو به دلار",from:"EUR",to:"USD",amount:"1"},
-  {label:"یک سکه امامی به طلا",from:"EMAMI",to:"GOLD18",amount:"1"}
+type Side = "from" | "to";
+
+const QUICK_TOMAN = [
+  { amount: 1_000_000, label: "۱ میلیون" },
+  { amount: 10_000_000, label: "۱۰ میلیون" },
+  { amount: 50_000_000, label: "۵۰ میلیون" },
+  { amount: 100_000_000, label: "۱۰۰ میلیون" },
+  { amount: 1_000_000_000, label: "۱ میلیارد" }
 ];
+const QUICK_UNITS: Record<ConversionGroup, number[]> = {
+  money: [1, 100, 500, 1_000, 5_000],
+  gold: [1, 2, 5, 10, 50],
+  coin: [1, 2, 3, 5, 10],
+  crypto: [0.01, 0.1, 1, 10, 100]
+};
 
-export function displayConversionNumber(value: number | null, id: ConversionId) {
-  if (value === null || !Number.isFinite(value)) return "—";
-  const max = id === "IRT" ? 2 : id === "BTC" || id === "ETH" ? 10 : 6;
-  if (value > 0 && value < 10 ** -max) return `< ${new Intl.NumberFormat("en-US", { maximumFractionDigits: max }).format(10 ** -max)}`;
-  return new Intl.NumberFormat("en-US", { maximumFractionDigits: max }).format(value);
+function quickAmounts(id: ConversionId) {
+  if (id === "IRT") return QUICK_TOMAN;
+  return QUICK_UNITS[getConversionOption(id).group].map((amount) => ({
+    amount,
+    label: amount.toLocaleString("fa-IR")
+  }));
 }
 
-function SymbolSelect({ id, label, value, onChange }: {id:string;label:string;value:ConversionId;onChange:(id:ConversionId)=>void}) {
-  return <div className="min-w-0 flex-1"><label className="converter-label" htmlFor={id}>{label}</label><select className="converter-field" id={id} value={value} onChange={e=>onChange(e.target.value as ConversionId)}>{groups.map(group=><optgroup key={group} label={CONVERSION_GROUP_NAMES[group]}>{CONVERSION_CATALOG.filter(item=>item.group===group).map(item=><option key={item.id} value={item.id}>{item.label} ({item.unit})</option>)}</optgroup>)}</select></div>;
+const toInput = (amount: number) =>
+  formatAmountInput(amount.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 8 }));
+
+/** The amount with its unit, e.g. "۱ گرم طلای ۱۸ عیار" but just "۱۰۰ دلار" for money. */
+function unitName(id: ConversionId) {
+  const { group, short, unit } = getConversionOption(id);
+  return group === "gold" || group === "coin" ? `${unit} ${short}` : unit;
 }
 
-export function MarketConverter({snapshot,initialFrom="GOLD18",initialTo="IRT",compact=false}: {snapshot:MarketSnapshot;initialFrom?:ConversionId;initialTo?:ConversionId;compact?:boolean}) {
-  const [from,setFrom] = useState<ConversionId>(initialFrom);
-  const [to,setTo] = useState<ConversionId>(initialTo);
-  const [amount,setAmount] = useState("1");
-  const inputRef = useRef<HTMLInputElement>(null);
-  // Re-group digits as the user types while keeping the caret after the same digit.
-  const onAmountChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const input = event.target;
-    const raw = input.value;
-    const caret = input.selectionStart ?? raw.length;
-    const significantBefore = formatAmountInput(raw.slice(0, caret)).replace(/,/g, "").length;
-    const next = formatAmountInput(raw);
-    setAmount(next);
+export function MarketConverter({
+  snapshot,
+  initialFrom = "GOLD18",
+  initialTo = "IRT",
+  initialAmount = "1",
+  compact = false
+}: {
+  snapshot: MarketSnapshot;
+  initialFrom?: ConversionId;
+  initialTo?: ConversionId;
+  initialAmount?: string;
+  /** Without the list that shows the amount in every other unit. */
+  compact?: boolean;
+}) {
+  const [pair, setPair] = useState<Record<Side, ConversionId>>({ from: initialFrom, to: initialTo });
+  // Only the side the person typed in is stored; the other one always follows from it.
+  const [typed, setTyped] = useState<{ side: Side; text: string }>({
+    side: "from",
+    text: formatAmountInput(initialAmount)
+  });
+  const [picking, setPicking] = useState<Side | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const other: Side = typed.side === "from" ? "to" : "from";
+  const empty = typed.text.trim() === "";
+  const parsed = empty ? null : parsePersianAmount(typed.text);
+  const result = parsed === null ? null : convertMarketAmount(snapshot, parsed, pair[typed.side], pair[other]);
+  const amounts = { [typed.side]: parsed, [other]: result?.value ?? null } as Record<Side, number | null>;
+  const rate = convertMarketAmount(snapshot, 1, pair.from, pair.to);
+  // "هر دلار ۲۸۹٬۵۰۰ تومان" reads better than "هر تومان ۰٫۰۰۰۰۰۳ دلار".
+  const [rateBase, rateQuote] =
+    rate.value !== null && rate.value < 0.1 ? [pair.to, pair.from] : [pair.from, pair.to];
+  const error = !empty && parsed === null ? "یک عدد معتبر وارد کنید." : rate.reason;
+
+  const type = (side: Side, text: string) => {
+    setTyped({ side, text });
     setCopied(false);
-    requestAnimationFrame(() => {
-      const el = inputRef.current;
-      if (!el || document.activeElement !== el) return;
-      let seen = 0, pos = 0;
-      while (pos < next.length && seen < significantBefore) { if (next[pos] !== ",") seen++; pos++; }
-      el.setSelectionRange(pos, pos);
-    });
   };
-  const [copied,setCopied] = useState(false);
-  const [turned,setTurned] = useState(false);
-  const parsed = useMemo(()=>parsePersianAmount(amount),[amount]);
-  const calc = useMemo(()=>parsed===null?null:convertMarketAmount(snapshot,parsed,from,to),[snapshot,parsed,from,to]);
-  const source=getConversionOption(from),target=getConversionOption(to);
-  const fromQuote=quoteInToman(snapshot,from),toQuote=quoteInToman(snapshot,to);
-  const error = parsed===null?"مقدار عددی معتبر و نامنفی وارد کنید.":calc?.reason??null;
-  const result=displayConversionNumber(calc?.value??null,to);
-  const rate=displayConversionNumber(calc?.rate??null,to);
-  const swap=()=>{if(calc?.value!==null && calc?.value!==undefined && Number.isFinite(calc.value)){setAmount(formatAmountInput(Number(calc.value.toPrecision(12)).toLocaleString("en-US",{useGrouping:false,maximumFractionDigits:16})));}setFrom(to);setTo(from);setCopied(false);setTurned(t=>!t);};
-  const copy=async()=>{if(calc?.value===null||calc?.value===undefined) return;try{await navigator.clipboard.writeText(String(calc.value));setCopied(true);}catch{setCopied(false);}};
-  return <section className="converter-panel" aria-label="مبدل قیمت بازار">
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-soft)] pb-5"><div><h3 className="text-base font-black">تبدیل با نرخ بازار</h3><p className="mt-1 text-[12.5px] text-[var(--muted)]">مقدارها تقریبی‌اند و به تومان مبنا محاسبه می‌شوند.</p></div>{compact && <Link href="/convert" className="section-link">همه نمادها <ArrowUpLeft size={14}/></Link>}</div>
-    <div className="mt-5 flex flex-col items-end gap-3 sm:flex-row sm:items-end">
-      <SymbolSelect id={`from-${compact?"short":"full"}`} label="واحد مبدأ" value={from} onChange={next=>{setFrom(next);setCopied(false);}}/>
-      <button type="button" onClick={swap} aria-label="جابجایی واحد مبدأ و مقصد" title="جابجایی مبدأ و مقصد" className="converter-swap" data-turned={turned}><ArrowLeftRight size={17} strokeWidth={2} aria-hidden="true"/></button>
-      <SymbolSelect id={`to-${compact?"short":"full"}`} label="واحد مقصد" value={to} onChange={next=>{setTo(next);setCopied(false);}}/>
+  const swap = () => {
+    setPair({ from: pair.to, to: pair.from });
+    setTyped({ side: other, text: typed.text });
+    setCopied(false);
+  };
+  const select = (side: Side, id: ConversionId) => {
+    const opposite: Side = side === "from" ? "to" : "from";
+    if (id === pair[opposite]) return swap();
+    setPair({ ...pair, [side]: id });
+    setCopied(false);
+  };
+  const copy = async () => {
+    if (amounts.to === null) return;
+    try {
+      await navigator.clipboard.writeText(displayConversionNumber(amounts.to, pair.to).replace(/,/g, ""));
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const panel = (side: Side) => {
+    const id = pair[side];
+    const visual = ASSET_VISUALS[id];
+    const value = amounts[side];
+    const text = typed.side === side ? typed.text : value === null ? "" : displayConversionNumber(value, id);
+    const words = (id === "IRT" ? tomanInWords(value) : null) ?? getConversionOption(id).unit;
+    const label = side === "from" ? "مقدار" : "معادل";
+    return (
+      <div className={`swap-panel glaze-${visual.glaze}`}>
+        <TileArt visual={visual} />
+        <div className="swap-panel-head">
+          <button
+            type="button"
+            className="asset-button"
+            aria-haspopup="dialog"
+            aria-label={`${getConversionOption(id).label}، تغییر دارایی ${side === "from" ? "مبدأ" : "مقصد"}`}
+            onClick={() => setPicking(side)}
+          >
+            {getConversionOption(id).short}
+            <ChevronDown size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <label className="swap-amount">
+          <span className="sr-only">{`${label} به ${unitName(id)}`}</span>
+          <AmountInput
+            value={text}
+            onValueChange={(next) => type(side, next)}
+            placeholder="0"
+            data-size={text.length > 15 ? "s" : text.length > 11 ? "m" : "l"}
+            aria-invalid={side === typed.side && !empty && parsed === null}
+          />
+        </label>
+        <p className="swap-words" aria-hidden="true">{words}</p>
+      </div>
+    );
+  };
+
+  const quoteTime = quoteInToman(snapshot, pair.from).timestamp ?? quoteInToman(snapshot, pair.to).timestamp;
+
+  return (
+    <div className={compact ? "converter converter-compact" : "converter"}>
+      <section className="swap" aria-label="تبدیل با نرخ بازار">
+        <div className="swap-panels">
+          {panel("from")}
+          <button type="button" className="swap-button" onClick={swap} aria-label="جابه‌جایی مبدأ و مقصد">
+            <ArrowUpDown size={20} aria-hidden="true" />
+          </button>
+          {panel("to")}
+        </div>
+
+        <div className="quick" role="group" aria-label={`مقدارهای آماده به ${unitName(pair.from)}`}>
+          {quickAmounts(pair.from).map(({ amount, label }) => (
+            <button
+              key={amount}
+              type="button"
+              aria-pressed={typed.side === "from" && parsed === amount}
+              onClick={() => type("from", toInput(amount))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="swap-foot">
+          <div aria-live="polite">
+            {error ? (
+              <p className="swap-error"><AlertTriangle size={16} aria-hidden="true" />{error}</p>
+            ) : (
+              <p>
+                هر {unitName(rateBase)} برابر <b className="numeric">{displayConversionNumber(convertMarketAmount(snapshot, 1, rateBase, rateQuote).value, rateQuote)}</b> {unitName(rateQuote)}
+              </p>
+            )}
+          </div>
+          <button type="button" className="copy-button" onClick={() => void copy()} disabled={amounts.to === null}>
+            {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+            {copied ? "کپی شد" : "کپی نتیجه"}
+          </button>
+        </div>
+        <p className="swap-note">
+          نرخ {formatMarketTime(null, quoteTime)}. کارمزد، اجرت و اختلاف خرید و فروش حساب نشده است.
+        </p>
+      </section>
+
+      {compact ? null : (
+        <section className="everywhere" aria-labelledby="everywhere-title">
+          <h2 id="everywhere-title">
+            {amounts.from === null ? "همین مقدار در بقیه بازار" : (
+              <><span className="numeric">{displayConversionNumber(amounts.from, pair.from)}</span> {unitName(pair.from)} برابر است با</>
+            )}
+          </h2>
+          <div className="everywhere-groups">
+            {ASSET_GROUPS.map((group) => (
+              <div key={group}>
+                <h3>{CONVERSION_GROUP_NAMES[group]}</h3>
+                {CONVERSION_CATALOG.filter((item) => item.group === group && item.id !== pair.from).map(({ id, short, unit }) => {
+                  const value = amounts.from === null ? null : convertMarketAmount(snapshot, amounts.from, pair.from, id).value;
+                  const available = quoteInToman(snapshot, id).priceInToman !== null;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className="everywhere-row"
+                      aria-pressed={id === pair.to}
+                      disabled={!available}
+                      onClick={() => select("to", id)}
+                    >
+                      <Medallion visual={ASSET_VISUALS[id]} />
+                      <span className="picker-name">{short}</span>
+                      <span className="everywhere-value">
+                        {available ? <><b className="numeric">{displayConversionNumber(value, id)}</b> {unit}</> : "نرخ معتبر ندارد"}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {picking ? (
+        <AssetPicker
+          title={picking === "from" ? "چه چیزی را تبدیل می‌کنید؟" : "به چه چیزی تبدیل شود؟"}
+          snapshot={snapshot}
+          value={pair[picking]}
+          onSelect={(id) => select(picking, id)}
+          onClose={() => setPicking(null)}
+        />
+      ) : null}
     </div>
-    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-      <div className="converter-input-box"><label htmlFor={`amount-${compact?"short":"full"}`} className="converter-label">مقدار ({source.unit})</label><input id={`amount-${compact?"short":"full"}`} type="text" inputMode="decimal" dir="ltr" autoComplete="off" spellCheck={false} ref={inputRef} value={amount} onChange={onAmountChange} placeholder="0" className="converter-number-input" aria-invalid={parsed===null} aria-describedby={error?"conversion-error":undefined}/><p className="mt-2 text-[11.5px] text-[var(--muted)]">{source.label}</p></div>
-      <div className="converter-output-box" role="status" aria-live="polite"><p className="converter-label">معادل تقریبی ({target.unit})</p><div className="mt-2 flex items-center gap-2"><output key={result} className="converter-result numeric min-w-0 flex-1 break-all text-left text-2xl font-black text-[var(--gold-soft)]" dir="ltr">{result}</output><button type="button" onClick={()=>{void copy();}} disabled={calc?.value===null||calc?.value===undefined} className="converter-copy" aria-label={copied?"کپی شد":"کپی نتیجه"} title={copied?"کپی شد":"کپی نتیجه"}>{copied?<Check size={17} className="text-[var(--positive)] [animation:pop-in_.3s_var(--ease-out)]"/>:<Copy size={17}/>}</button></div><p className="mt-2 text-[11.5px] text-[var(--muted)]">{target.label}</p></div>
-    </div>
-    {error?<p id="conversion-error" role="alert" className="mt-4 flex items-center gap-2 text-xs leading-7 text-[var(--warning)]"><AlertTriangle size={16} className="shrink-0" />{error}</p>:<p className="mt-4 text-xs text-[var(--muted)]">۱ {source.short} ≈ <strong className="numeric text-[var(--text)]">{rate}</strong> {target.short}</p>}
-    {!compact && <div className="mt-6 border-t border-[var(--border-soft)] pt-5"><p className="mb-3 text-xs font-bold">تبدیل‌های پرکاربرد</p><div className="flex flex-wrap gap-2">{presets.map(p=><button type="button" key={p.label} onClick={()=>{setFrom(p.from);setTo(p.to);setAmount(formatAmountInput(p.amount));setCopied(false);}} className="converter-preset">{p.label}</button>)}</div></div>}
-    <div className="mt-6 flex flex-wrap items-start justify-between gap-3 border-t border-[var(--border-soft)] pt-4 text-[11.5px] leading-6 text-[var(--muted)]"><span className="inline-flex items-start gap-1.5"><Info size={13} className="mt-1 shrink-0"/>کارمزد، اجرت، مالیات و اختلاف خرید و فروش لحاظ نشده‌اند.</span>{fromQuote.timestamp||toQuote.timestamp?<span>زمان مرجع: <span className="numeric">{formatMarketTime(null,fromQuote.timestamp??toQuote.timestamp)}</span></span>:null}</div>
-  </section>;
+  );
 }

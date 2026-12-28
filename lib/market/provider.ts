@@ -1,15 +1,27 @@
+import { applyAgeGate } from "@/lib/analysis/age-gate";
 import { buildBubbleAnalysis, selectBubbleMarketSource } from "@/lib/analysis/bubble";
 import { calculateConfidence, calculateTimestampSkewMinutes } from "@/lib/analysis/confidence";
 import { buildOpportunityResult } from "@/lib/analysis/score";
+import { isUpdateDue } from "@/lib/market/freshness";
 import { normalizeMarketItem } from "@/lib/market/normalize";
-import { MarketPayloadSchema, RawMarketItemSchema, type RawMarketItem } from "@/lib/market/schema";
+import {
+  MarketPayloadSchema,
+  RawMarketItemSchema,
+  type RawMarketItem,
+  type RawMarketPayload
+} from "@/lib/market/schema";
 import { MARKET_SYMBOLS, REQUIRED_SYMBOLS } from "@/lib/market/symbols";
 import type { MarketAsset, MarketSnapshot } from "@/lib/market/types";
 
 export const MARKET_ENDPOINT =
   "https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/latest-toman.json";
 
-export const MARKET_REVALIDATE_SECONDS = 1800;
+/** Matches the upstream CDN, which serves the same copy for five minutes. */
+export const MARKET_REVALIDATE_SECONDS = 300;
+
+/** While the feed itself is late, ask it again at most this often. */
+const LATEST_REUSE_MS = 60_000;
+const LATEST_TIMEOUT_MS = 6_000;
 
 export function buildSymbolMap(categories: Record<string, unknown[]>): Map<string, RawMarketItem> {
   const wanted = new Set<string>(REQUIRED_SYMBOLS);
@@ -70,13 +82,11 @@ function collectQualityWarnings(assets: Array<MarketAsset | null>) {
   return warnings;
 }
 
-export async function getMarketSnapshot(options: { fresh?: boolean } = {}): Promise<MarketSnapshot> {
-  const response = await fetch(
-    MARKET_ENDPOINT,
-    options.fresh
-      ? { headers: { Accept: "application/json" }, cache: "no-store" }
-      : { headers: { Accept: "application/json" }, next: { revalidate: MARKET_REVALIDATE_SECONDS } }
-  );
+async function fetchMarketPayload(init: RequestInit): Promise<RawMarketPayload> {
+  const response = await fetch(MARKET_ENDPOINT, {
+    ...init,
+    headers: { Accept: "application/json" }
+  });
 
   if (!response.ok) {
     throw new Error(`Market upstream failed with status ${response.status}`);
@@ -88,7 +98,58 @@ export async function getMarketSnapshot(options: { fresh?: boolean } = {}): Prom
     throw new Error("Market upstream payload shape is invalid");
   }
 
-  const map = buildSymbolMap(payload.data.data.categories);
+  return payload.data;
+}
+
+let latestRequest: { startedAt: number; payload: Promise<RawMarketPayload> } | null = null;
+
+/** Goes straight to the feed; concurrent and closely spaced callers share one request. */
+function fetchLatestPayload() {
+  const now = Date.now();
+  if (!latestRequest || now - latestRequest.startedAt > LATEST_REUSE_MS) {
+    latestRequest = {
+      startedAt: now,
+      // The signal is required, not only a time limit: without one, Next.js answers a second
+      // fetch of the same URL in a page render with the cached response of the first.
+      payload: fetchMarketPayload({
+        cache: "no-store",
+        signal: AbortSignal.timeout(LATEST_TIMEOUT_MS)
+      })
+    };
+  }
+  return latestRequest.payload;
+}
+
+/**
+ * Next.js returns an expired cache entry once more while it refreshes in the background, so the
+ * first visitor after a quiet period would see prices that are hours old. When the cached copy is
+ * past its next update, fetch the feed directly and keep the cached copy only as a fallback.
+ */
+async function loadMarketPayload(): Promise<RawMarketPayload> {
+  const cached = await fetchMarketPayload({ next: { revalidate: MARKET_REVALIDATE_SECONDS } });
+  if (!isUpdateDue(cached.data.generated_at, Date.now())) return cached;
+
+  try {
+    const latest = await fetchLatestPayload();
+    const cachedIsNewer =
+      Date.parse(cached.data.generated_at) > Date.parse(latest.data.generated_at);
+    return cachedIsNewer ? cached : latest;
+  } catch (error) {
+    console.error("Direct market fetch failed, using the cached copy", error);
+    return cached;
+  }
+}
+
+export async function getMarketSnapshot(options: { fresh?: boolean } = {}): Promise<MarketSnapshot> {
+  const payload = options.fresh
+    ? await fetchMarketPayload({ cache: "no-store" })
+    : await loadMarketPayload();
+
+  return applyAgeGate(buildMarketSnapshot(payload), Date.now());
+}
+
+export function buildMarketSnapshot(payload: RawMarketPayload): MarketSnapshot {
+  const map = buildSymbolMap(payload.data.categories);
   const get = (symbol: string) => lookupSymbol(map, symbol);
 
   const gold18 = get(MARKET_SYMBOLS.GOLD_18);
@@ -231,8 +292,8 @@ export async function getMarketSnapshot(options: { fresh?: boolean } = {}): Prom
 
   return {
     analysisVersion: "snapshot-v1",
-    generatedAt: payload.data.data.generated_at,
-    generatedAtJalali: payload.data.data.generated_at_jalali,
+    generatedAt: payload.data.generated_at,
+    generatedAtJalali: payload.data.generated_at_jalali,
     gold18,
     gold24,
     usd,

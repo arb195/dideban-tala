@@ -1,0 +1,159 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   Tiles (کاشی): glazed colour per kind of asset, engraved like a banknote.
+   Each glaze re-points the shared colour tokens, so any component placed on a
+   tile (Amount, PriceMovement…) stays readable without its own variant.
+   The glazes are the same in the light and dark theme.
+   ─────────────────────────────────────────────────────────────────────────── */
+.glaze-zar {
+  --tile: #e8b84a; --text: #1c1404; --muted: #55400f; --engrave: rgba(92, 58, 0, .36);
+  --positive: #07502d; --negative: #8a1a10; --gold-soft: #4a3200; --warning: #6d2f00;
+  --border-soft: rgba(28, 20, 4, .22); --veil: rgba(28, 20, 4, .1);
+}
+.glaze-umber {
+  --tile: #4b3408; --text: #fdecc0; --muted: #dcc288; --engrave: rgba(245, 205, 110, .3);
+  --positive: #a2efc3; --negative: #ffc0b2; --gold-soft: #f7d98a; --warning: #ffd08a;
+  --border-soft: rgba(253, 236, 192, .2); --veil: rgba(253, 236, 192, .1);
+}
+.glaze-lapis, .glaze-lapis-deep {
+  --tile: #2145a4; --text: #ffffff; --muted: #c9d5f8; --engrave: rgba(178, 198, 255, .36);
+  --positive: #97f3c4; --negative: #ffc2b8; --gold-soft: #ffe3a0; --warning: #ffd79a;
+  --border-soft: rgba(255, 255, 255, .22); --veil: rgba(255, 255, 255, .12);
+}
+.glaze-lapis-deep { --tile: #1a3377; --engrave: rgba(160, 182, 250, .32); }
+.glaze-turquoise {
+  --tile: #0d6c72; --text: #ffffff; --muted: #c4e9e7; --engrave: rgba(165, 232, 226, .34);
+  --positive: #b4fbd3; --negative: #ffdcd5; --gold-soft: #ffe3a0; --warning: #ffd79a;
+  --border-soft: rgba(255, 255, 255, .22); --veil: rgba(255, 255, 255, .12);
+}
+.glaze-copper {
+  --tile: #87451d; --text: #ffffff; --muted: #f6d8c2; --engrave: rgba(255, 206, 160, .36);
+  --positive: #b8f5cc; --negative: #ffd2c6; --gold-soft: #ffe3a0; --warning: #ffdca6;
+  --border-soft: rgba(255, 255, 255, .22); --veil: rgba(255, 255, 255, .12);
+}
+.glaze-plum {
+  --tile: #562f7c; --text: #ffffff; --muted: #e0cff3; --engrave: rgba(214, 184, 250, .34);
+  --positive: #a8f3cb; --negative: #ffc6c0; --gold-soft: #ffe3a0; --warning: #ffd79a;
+  --border-soft: rgba(255, 255, 255, .22); --veil: rgba(255, 255, 255, .12);
+}
+.glaze-plain { --tile: var(--surface); --engrave: var(--border); --veil: var(--surface-2); }
+
+.tile {
+  position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;
+  display: flex; flex-direction: column; justify-content: space-between; gap: .75rem;
+  padding: .95rem 1.05rem 1rem; border-radius: 14px;
+  background: var(--tile); color: var(--text); text-decoration: none;
+  /* The bevel of a fired tile: light catches the top edge, the bottom one is in shade. */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 -2px 0 rgba(0, 0, 0, .16);
+}
+.tile.glaze-plain { box-shadow: inset 0 0 0 1px var(--border-soft); }
+a.tile { transition: filter var(--dur) var(--ease-out), scale var(--dur-fast) var(--ease-out); }
+a.tile:active { scale: .985; }
+a.tile:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 3px; }
+
+.tile-art {
+  position: absolute; z-index: -1; top: max(-1.6rem, -10cqi); left: max(-1.6rem, -10cqi); width: clamp(6rem, 56cqi, 8.25rem); height: clamp(6rem, 56cqi, 8.25rem);
+  overflow: visible; pointer-events: none;
+}
+.tile-art-lines {
+  fill: none; stroke: var(--engrave); stroke-width: 1;
+  transform-box: view-box; transform-origin: center;
+  transition: rotate 900ms var(--ease-out);
+}
+.tile-art-lines > * { vector-effect: non-scaling-stroke; }
+.tile-art-glyph {
+  fill: var(--text); font: 800 42px/1 var(--font-sans);
+  text-anchor: middle; dominant-baseline: central; direction: ltr;
+}
+.tile-art-glyph[data-long="true"] { font-size: 30px; }
+@media (hover: hover) {
+  a.tile:hover { filter: brightness(1.07); }
+  a.tile:hover .tile-art-lines { rotate: 45deg; }
+  a.tile.glaze-plain:hover { filter: none; box-shadow: inset 0 0 0 1px var(--hover-border); }
+}
+
+.tile-head { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.6; }
+.tile-name { font-size: .875rem; font-weight: 800; }
+.tile-per { font-size: .75rem; color: var(--muted); }
+.tile-body { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; min-width: 0; width: 100%; }
+/* Prices scale with their own tile, so 9-digit coin prices and 6-digit dollars both fit. */
+.tile-price { flex-wrap: wrap; row-gap: 0; font-size: clamp(1rem, 11.5cqi, 1.6rem); font-weight: 900; letter-spacing: -.02em; line-height: 1.5; }
+.tile-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; min-height: 1.5rem; font-size: .8125rem; font-weight: 700; }
+.tile-change { display: inline-flex; align-items: center; gap: .2rem; color: var(--muted); }
+.tile-change.is-up { color: var(--positive); }
+.tile-change.is-down { color: var(--negative); }
+.tile-flag { padding: 0 .45rem; border-radius: 6px; background: var(--veil); color: var(--warning); font-size: .75rem; }
+.tile-missing { font-size: .8125rem; font-weight: 600; color: var(--muted); }
+.tile-bubble { color: var(--gold-soft); }
+.tile-bubble > span { color: var(--muted); font-weight: 500; font-size: .75rem; }
+
+.tile-wide .tile-price { font-size: clamp(1.45rem, 9cqi, 2.35rem); }
+.tile-hero { padding: 1.25rem 1.35rem 1.3rem; }
+.tile-hero .tile-name { font-size: 1.125rem; }
+.tile-hero .tile-per { font-size: .8125rem; }
+.tile-hero .tile-price { font-size: clamp(2.1rem, 11.5cqi, 4.5rem); line-height: 1.25; }
+.tile-hero .tile-meta { font-size: .9375rem; }
+.tile-hero .tile-art { top: -3rem; left: -3rem; width: clamp(13rem, 58cqi, 24rem); height: clamp(13rem, 58cqi, 24rem); }
+
+.tile-range { display: block; width: 100%; margin-top: .5rem; }
+.tile-range-track { position: relative; display: block; height: 3px; border-radius: 3px; background: var(--border-soft); }
+.tile-range-track > span { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 3px var(--tile); }
+.tile-range-ends { display: flex; justify-content: space-between; gap: .75rem; margin-top: .45rem; font-size: .75rem; color: var(--muted); }
+.tile-range-ends b { color: var(--text); font-weight: 700; }
+.tile-wide .tile-range { margin-top: .15rem; }
+@container (max-width: 14rem) { .tile-range { display: none; } }
+@container (max-width: 10rem) { .tile-art { width: 5rem; height: 5rem; } }
+
+.tile-strip { flex-direction: row; align-items: center; gap: .75rem; padding: .7rem .95rem; }
+.tile-strip .tile-head { flex: none; }
+.tile-strip .tile-body { align-items: flex-end; }
+.tile-strip .tile-price { font-size: 1.0625rem; }
+.tile-strip .tile-meta { font-size: .75rem; min-height: 0; }
+.tile-strip .tile-art { top: auto; bottom: -2.6rem; left: 50%; margin-left: -4rem; width: 7.5rem; height: 7.5rem; opacity: .75; }
+.tile-strip .tile-art-glyph { display: none; }
+
+/* Verdict and calculator are tools, not prices: plain tiles in the page's own surface colour. */
+.tile-verdict .tile-head, .tile-calc .tile-head { flex-direction: row; align-items: center; justify-content: space-between; width: 100%; }
+.tile-calc .tile-head svg { color: var(--gold); }
+.tile-verdict-icon, .tile-verdict-title { color: var(--accent); }
+.tile-verdict-title { font-size: clamp(1.25rem, 6.6cqi, 1.75rem); font-weight: 900; line-height: 1.5; }
+.tile-gauge { display: block; width: 100%; margin-top: .55rem; }
+.tile-gauge-track { position: relative; display: flex; gap: 3px; height: 5px; }
+.tile-gauge-track > span { border-radius: 3px; opacity: .5; }
+.tile-gauge-track > i { position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--tile); }
+.tile-gauge-score { display: block; margin-top: .4rem; font-size: .75rem; color: var(--muted); }
+.tile-gauge-score b { color: var(--text); }
+.tile-calc-sample { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1rem; margin-bottom: .3rem; font-size: .8125rem; }
+.tile-calc-sample > span:first-child { flex-basis: 100%; color: var(--muted); }
+.tile-calc-sample b { font-size: clamp(1.25rem, 6.6cqi, 1.6rem); font-weight: 900; }
+
+.medallion { display: inline-grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--tile); color: var(--text); font-size: 1rem; font-weight: 800; line-height: 1; direction: ltr; }
+.medallion.glaze-plain { background: var(--surface-3); }
+.medallion [data-long="true"] { font-size: .75rem; }
+
+/* ── The wall: thin, even joints like grout between tiles. */
+.home-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin: 1.4rem 0 .9rem; }
+.home-head h1 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.7rem); font-weight: 900; letter-spacing: -.03em; line-height: 1.5; }
+.home-head p { margin: 0; font-size: .8125rem; color: var(--muted); }
+.wall { display: grid; gap: .5rem; grid-auto-rows: minmax(9.25rem, auto); grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "gold gold" "usd eur" "emami emami" "verdict verdict" "melted melted" "ounce usdt" "calc calc" "half quarter" "bahar btc" "eth eth"; }
+.wall-strip { display: grid; gap: .5rem; margin-top: .5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
+.wall > .tile-hero { min-height: 15rem; }
+@media (min-width: 640px) {
+  .wall { grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas: "gold gold usd usd" "gold gold eur ounce" "emami emami verdict verdict" "melted melted calc calc" "half quarter bahar usdt" "btc btc eth eth"; }
+}
+@media (min-width: 1024px) {
+  .wall { grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas: "gold gold gold usd usd eur" "gold gold gold emami emami ounce" "verdict verdict melted melted calc calc" "half quarter bahar usdt btc eth"; }
+}
+
+/* One moment on load: the tiles are set into the wall in reading order. */
+@media (prefers-reduced-motion: no-preference) {
+  .wall > *, .wall-strip > * { animation: tile-set 420ms var(--ease-out) both; }
+  .wall > :nth-child(2), .wall > :nth-child(3) { animation-delay: 50ms; }
+  .wall > :nth-child(4), .wall > :nth-child(5) { animation-delay: 100ms; }
+  .wall > :nth-child(n + 6) { animation-delay: 150ms; }
+  .wall > :nth-child(n + 9) { animation-delay: 200ms; }
+  .wall-strip > * { animation-delay: 250ms; }
+}
+@keyframes tile-set { from { opacity: 0; scale: .97; } to { opacity: 1; scale: 1; } }

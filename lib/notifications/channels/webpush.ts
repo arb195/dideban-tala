@@ -22,7 +22,7 @@ export async function sendWebPush(
     title: message.title,
     body: message.body,
     tag: message.tag,
-    url: "/"
+    url: "/gold"
   });
   const errors: string[] = [];
   let sent = 0;

@@ -16,6 +16,7 @@ export function Amount({
   value,
   signed = false,
   unit = "تومان",
+  decimals = 0,
   className,
   unitClassName,
   countUp = false
@@ -23,12 +24,13 @@ export function Amount({
   value: number | null | undefined;
   signed?: boolean;
   unit?: string | null;
+  decimals?: number;
   className?: string;
   unitClassName?: string;
   countUp?: boolean;
 }) {
   const { display, direction, changeKey } = useAnimatedNumber(value, { countUpOnMount: countUp });
-  const text = signed ? formatSignedNumber(display) : formatNumber(display);
+  const text = signed ? formatSignedNumber(display, decimals) : formatNumber(display, decimals);
   const missing = text === "—";
 
   return (

@@ -1,16 +1,35 @@
 // Registered as /sw.js?mode=dev during development: push only, no caching
 // (dev asset URLs are not content-hashed, so caching them serves stale files).
 const DEV_MODE = new URL(self.location.href).searchParams.get("mode") === "dev";
-const STATIC_CACHE = "didban-static-v4";
+const STATIC_CACHE = "didban-static-v5";
 const DATA_CACHE = "didban-data-v3";
-const APP_SHELL = ["/", "/offline", "/manifest.webmanifest", "/branding/logo.png", "/branding/mark.png", "/icons/icon-192.png"];
+// Saved on the first visit, so the main pages open offline even if they were never opened before.
+const PAGES = ["/", "/gold", "/melted", "/ounce", "/currencies/usd", "/currencies/eur", "/coins", "/convert", "/offline"];
+const FILES = ["/manifest.webmanifest", "/branding/logo.png", "/branding/mark.png", "/icons/icon-192.png"];
+
+async function precache() {
+  const cache = await caches.open(STATIC_CACHE);
+  const assets = new Set(FILES);
+  await Promise.allSettled([
+    ...PAGES.map(async (path) => {
+      const response = await fetch(path, { cache: "no-store" });
+      if (!response.ok) return;
+      // A page is useless offline without its scripts, styles and font: save those too.
+      const html = await response.clone().text();
+      for (const [asset] of html.matchAll(/\/_next\/static\/[^"'\\\s<>)]+/g)) assets.add(asset);
+      await cache.put(path, response);
+    }),
+    caches.open(DATA_CACHE).then((data) => data.add("/api/market"))
+  ]);
+  await Promise.allSettled([...assets].map((asset) => cache.add(asset)));
+}
 
 self.addEventListener("install", (event) => {
   if (DEV_MODE) {
     self.skipWaiting();
     return;
   }
-  event.waitUntil(caches.open(STATIC_CACHE).then((cache) => cache.addAll(APP_SHELL)).catch(() => undefined));
+  event.waitUntil(precache());
   self.skipWaiting();
 });
 
@@ -23,6 +42,14 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/** Exact address first, then the same page with another query (/convert?tab=buy → /convert). */
+async function findSaved(cache, request) {
+  return (
+    (await cache.match(request, { ignoreVary: true })) ||
+    (await cache.match(request, { ignoreVary: true, ignoreSearch: true }))
+  );
+}
+
 async function networkFirst(request, cacheName, fallbackUrl) {
   const cache = await caches.open(cacheName);
   try {
@@ -31,10 +58,10 @@ async function networkFirst(request, cacheName, fallbackUrl) {
       await cache.put(request, response.clone());
       return response;
     }
-    const cached = await cache.match(request);
+    const cached = await findSaved(cache, request);
     return cached || response;
   } catch (error) {
-    const cached = await cache.match(request);
+    const cached = await findSaved(cache, request);
     if (cached) return cached;
     if (fallbackUrl) {
       const fallback = await caches.match(fallbackUrl);

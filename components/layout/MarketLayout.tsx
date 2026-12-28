@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Logo } from "@/components/branding/Logo";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
@@ -11,7 +11,10 @@ import { BackToTop } from "@/components/layout/BackToTop";
 import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
 import { MarketTape } from "@/components/dashboard/MarketTape";
 import { OfflineIndicator } from "@/components/pwa/OfflineIndicator";
+import { InstallButton } from "@/components/pwa/InstallButton";
 import { useMarketData } from "@/hooks/useMarketData";
+import { useNow } from "@/hooks/useNow";
+import { applyAgeGate } from "@/lib/analysis/age-gate";
 import type { MarketSnapshot } from "@/lib/market/types";
 import { cn } from "@/lib/utils";
 
@@ -28,9 +31,11 @@ function useStuck(active: boolean) {
   return ref;
 }
 
-export function MarketLayout({ initialData, children }: {initialData?: MarketSnapshot; children: (data: MarketSnapshot) => ReactNode}) {
+export function MarketLayout({ initialData, tape = true, children }: {initialData?: MarketSnapshot; /** The quote strip; off where the page already shows these prices. */ tape?: boolean; children: (data: MarketSnapshot) => ReactNode}) {
   const query = useMarketData(initialData);
-  const data = query.data;
+  const snapshot = query.data;
+  const now = useNow();
+  const data = useMemo(() => snapshot && applyAgeGate(snapshot, now), [snapshot, now]);
   const stickyRef = useStuck(Boolean(data));
   if (!data && query.isPending) return <DashboardSkeleton />;
   if (!data) return <main className="mx-auto flex min-h-[100dvh] w-full max-w-xl flex-col justify-center px-4 py-10 text-center">
@@ -42,10 +47,11 @@ export function MarketLayout({ initialData, children }: {initialData?: MarketSna
     <MarketHeader data={data} fetching={query.isFetching} failed={query.isError} onRefresh={() => {void query.refetch();}} />
     <div className="market-sticky" ref={stickyRef}>
       <div className="market-desktop-nav"><MarketNavigation /></div>
-      <MarketTape data={data} />
+      {tape ? <MarketTape data={data} /> : null}
     </div>
     <div className="mt-4"><OfflineIndicator />{query.isError && <div role="status" className="mb-4 flex items-start gap-2 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning)]/10 p-3 text-xs leading-6 text-[var(--muted)]"><AlertCircle className="mt-1 size-4 shrink-0 text-[var(--warning)]" aria-hidden="true" /><span className="flex-1">بروزرسانی ناموفق بود. آخرین داده دریافت‌شده نمایش داده می‌شود.</span><button type="button" onClick={() => {void query.refetch();}} className="shrink-0 font-bold text-[var(--gold-soft)] hover:underline">تلاش دوباره</button></div>}</div>
     <div id="market-body">{children(data)}</div>
+    <InstallButton />
     <footer className="market-footer"><span>دیدبان طلا · رصد و تحلیل بازار</span><p>اطلاعات صرفاً برای آگاهی است و توصیه خرید یا فروش نیست. نمودارهای تاریخی بدون داده معتبر تولید نمی‌شوند.</p></footer>
     <BackToTop />
     <BottomNav />

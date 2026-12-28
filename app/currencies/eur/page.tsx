@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CurrencyPageClient } from "@/components/markets/CurrencyPageClient";
+import { AssetPageClient } from "@/components/markets/AssetPageClient";
 import { getMarketSnapshot } from "@/lib/market/provider";
 import type { MarketSnapshot } from "@/lib/market/types";
 
@@ -10,5 +10,5 @@ export default async function EuroPage() {
   let initialData: MarketSnapshot | undefined;
   try { initialData = await getMarketSnapshot(); }
   catch (error) { console.error("Euro initial fetch failed", error); }
-  return <CurrencyPageClient code="eur" initialData={initialData} />;
+  return <AssetPageClient id="EUR" initialData={initialData} />;
 }

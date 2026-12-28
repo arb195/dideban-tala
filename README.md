@@ -27,8 +27,8 @@ Next.js (App Router), React, TypeScript, Tailwind CSS, TanStack Query, Zod, Redi
 
 - **Server-side data layer.** One provider fetches the market feed, validates each item with Zod and sends the browser only the fields it needs.
 - **Pure calculation functions.** The bubble, momentum, confidence and score live in `lib/analysis`, separate from the UI, and are unit tested.
-- **Safety gate.** Stale, missing or inconsistent inputs lower a confidence value. Below 60, the app stops giving a buy or sell signal.
-- **Offline support.** A service worker uses network first for prices and pages, and cache first for static files.
+- **Safety gate.** Stale, missing or inconsistent inputs lower a confidence value. Below 60, or when the prices are more than two hours old, the app stops giving a buy or sell signal.
+- **Installable, works offline.** The first visit saves the main pages with their scripts, styles and the latest prices, so they open without a connection. The service worker uses network first for prices and pages, and cache first for static files.
 - **Protected endpoints.** Notification jobs and the Telegram webhook require a secret, compared in constant time.
 
 ```text
