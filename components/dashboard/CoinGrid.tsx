@@ -10,7 +10,7 @@ function CoinItem({ title, asset, bubble }: { title: string; asset: MarketAsset 
   const premium = calculateCoinPremium(asset, bubble);
   return <Link href="/coins" className="coin-tile" aria-label={`${title}، مشاهده در تابلوی سکه`}>
     <p className="text-xs font-bold">{title}</p>
-    <Amount value={asset?.price} className="mt-2 flex text-base font-black"/>
+    <Amount value={asset?.price} className="mt-2 flex text-sm font-black sm:text-base"/>
     <p className="mt-2 flex flex-wrap items-baseline gap-1.5 text-[12.5px] text-[var(--muted)]">حباب: <Amount value={bubble?.price} signed className={bubble?.price == null ? "text-[var(--text)]" : bubble.price > 0 ? "text-[var(--sell)]" : "text-[var(--buy)]"}/></p>
     <p className="mt-1 text-[12.5px] font-semibold text-[var(--gold-soft)]">{premium ? <span className="numeric">{formatSignedPercent(premium.percent)}</span> : <span className="text-[var(--muted)]">درصد نامشخص</span>}</p>
   </Link>;

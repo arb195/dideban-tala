@@ -5,5 +5,12 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "out/**", "coverage/**", "public/sw.js"])
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "coverage/**",
+    "public/sw.js",
+    // Old copies of source files; the tests themselves live directly in tests/.
+    "tests/*/**"
+  ])
 ]);

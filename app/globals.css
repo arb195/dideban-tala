@@ -651,10 +651,10 @@ details[open] > summary + * { animation: rise-in 260ms var(--ease-out); }
 }
 [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
 .theme-selector[open] [data-tip]::after { display: none; }
-/* Keep the last tooltip inside the viewport (toolbar sits at the left edge in RTL). */
-.toolbar > :last-child [data-tip]::after, .toolbar > [data-tip]:last-child::after { left: 0; right: auto; transform: translate(0, -3px); }
-@media (hover: hover) { .toolbar > :last-child [data-tip]:hover::after, .toolbar > [data-tip]:last-child:hover::after { transform: none; } }
-.toolbar > :last-child [data-tip]:focus-visible::after, .toolbar > [data-tip]:last-child:focus-visible::after { transform: none; }
+/* Keep tooltips inside the viewport (toolbar sits at the left edge in RTL, where overflow would scroll the page). */
+.toolbar [data-tip]::after { left: 0; right: auto; transform: translate(0, -3px); }
+@media (hover: hover) { .toolbar [data-tip]:hover::after { transform: none; } }
+.toolbar [data-tip]:focus-visible::after { transform: none; }
 .toolbar-note { position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; width: max-content; max-width: 240px; margin: 0; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-lift); font-size: 12px; line-height: 1.8; animation: drop-in 200ms var(--ease-out); }
 
 /* Freshness pill. */

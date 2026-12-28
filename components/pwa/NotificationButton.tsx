@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell, BellOff, BellRing, LoaderCircle } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
@@ -85,8 +85,11 @@ function readyRegistration(
   );
 }
 
+const subscribeNever = () => () => undefined;
+
 export function NotificationButton() {
-  const [mounted, setMounted] = useState(false);
+  // false on the server and during hydration, true afterwards.
+  const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
   const [status, setStatus] = useState<Status>("loading");
   const [message, setMessage] = useState<string | null>(null);
 
@@ -96,10 +99,6 @@ export function NotificationButton() {
     const timer = window.setTimeout(() => setMessage(null), 4500);
     return () => window.clearTimeout(timer);
   }, [message]);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!mounted || !PUBLIC_KEY) return;

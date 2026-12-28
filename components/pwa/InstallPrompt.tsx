@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -11,46 +11,52 @@ type BeforeInstallPromptEvent = Event & {
 const DISMISS_KEY = "didban-install-dismissed-at";
 const DISMISS_MS = 14 * 24 * 60 * 60 * 1000;
 
+const subscribeNever = () => () => undefined;
+
+function recentlyDismissed() {
+  const lastDismissed = Number(localStorage.getItem(DISMISS_KEY) ?? "0");
+  return lastDismissed > 0 && Date.now() - lastDismissed <= DISMISS_MS;
+}
+
+/** iOS never fires `beforeinstallprompt`, so Safari users get manual instructions instead. */
+function needsIosHint() {
+  return (
+    /iphone|ipad|ipod/i.test(navigator.userAgent) &&
+    !window.matchMedia("(display-mode: standalone)").matches &&
+    !recentlyDismissed()
+  );
+}
+
 export function InstallPrompt() {
   const [event, setEvent] = useState<BeforeInstallPromptEvent | null>(null);
-  const [visible, setVisible] = useState(false);
-
-  const isIos = useMemo(() => {
-    if (typeof navigator === "undefined") return false;
-    return /iphone|ipad|ipod/i.test(navigator.userAgent);
-  }, []);
+  const [closed, setClosed] = useState(false);
+  const iosHint = useSyncExternalStore(subscribeNever, needsIosHint, () => false);
+  const visible = !closed && (event !== null || iosHint);
 
   useEffect(() => {
-    const lastDismissed = Number(localStorage.getItem(DISMISS_KEY) ?? "0");
-    const canShow = !lastDismissed || Date.now() - lastDismissed > DISMISS_MS;
-    if (!canShow) return;
+    if (recentlyDismissed()) return;
 
     const onPrompt = (rawEvent: Event) => {
       rawEvent.preventDefault();
       setEvent(rawEvent as BeforeInstallPromptEvent);
-      setVisible(true);
     };
 
     window.addEventListener("beforeinstallprompt", onPrompt);
-
-    const standalone = window.matchMedia("(display-mode: standalone)").matches;
-    if (isIos && !standalone) setVisible(true);
-
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
-  }, [isIos]);
+  }, []);
 
   if (!visible) return null;
 
   const dismiss = () => {
     localStorage.setItem(DISMISS_KEY, String(Date.now()));
-    setVisible(false);
+    setClosed(true);
   };
 
   const install = async () => {
     if (!event) return;
     await event.prompt();
     const choice = await event.userChoice;
-    if (choice.outcome === "accepted") setVisible(false);
+    if (choice.outcome === "accepted") setClosed(true);
     else dismiss();
   };
 
@@ -71,7 +77,7 @@ export function InstallPrompt() {
         <div>
           <p className="text-sm font-bold">نصب دیدبان طلا</p>
           <p className="mt-1 text-xs leading-6 text-[var(--muted)]">
-            {isIos && !event
+            {!event
               ? "در Safari از منوی اشتراک‌گذاری، «Add to Home Screen» را انتخاب کنید."
               : "برای دسترسی سریع‌تر، برنامه را روی دستگاه نصب کنید."}
           </p>
